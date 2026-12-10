@@ -129,12 +129,12 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
 
   <button class="quick orb" id="quickPlay" style="--c1:#ffb23f;--c2:#ff4d8d">
     <span class="eyebrow">Quick play · your last game</span>
-    <span class="foot"><span class="t2">Mahjong<br>Sprint</span><span class="go">Play</span></span>
+    <span class="foot"><span class="t2">Mahjong</span><span class="go">Play</span></span>
   </button>
 
   <button class="buildtile" id="daily"><span><span class="small muted" id="dailyK">Daily challenge</span><b id="dailyN"></b><span class="small muted" id="dailyS"></span></span><span class="arr">→</span></button>
   <div class="row spread small muted">
-    <span>42 games, 6 per category, all playable</span>
+    <span>15 classic games, rounds of 2 to 3 minutes</span>
     <span class="sample">sample numbers</span>
   </div>
   <div class="chips" id="chips" role="group" aria-label="Categories"></div>
@@ -370,6 +370,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
   </div>
   <div id="stage"></div>
   <div class="race glass" id="race"></div>
+  <p class="small muted" id="raceCap" style="margin:0">Each bar is one player's score. Highest score when the time ends wins. Press i for the rules.</p>
 </section>
 
 <style>
@@ -390,6 +391,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
   <div class="stack" style="gap:6px" id="resList"></div>
   <p class="small muted" id="soloNote" hidden>Solo games rank on a daily leaderboard. It opens at launch.</p>
   <p class="small muted" id="dailyNote" hidden></p>
+  <p class="small muted" id="saveNote" style="margin:0"></p>
   <p class="small" id="chalNote" style="margin:0;color:#ffd23f" hidden></p>
   <div class="row" style="gap:8px"><button class="cta alt" id="shChal">Challenge a friend</button><button class="cta alt" id="shDaily" hidden>Share result</button></div>
   <textarea id="shareBox" class="nickin" rows="3" readonly hidden style="font-size:13px"></textarea>
@@ -506,7 +508,7 @@ round.<span class="k">finish</span>({ score: 1280 })          <span class="c">//
 
 </div>
 </main>
-<div id="sheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="shT"></h1><button class="ibtn static" id="shX" aria-label="Close">×</button></div><div class="hero orb pre" id="shA"></div><p class="muted" id="shD" style="margin:0"></p><div><h2 style="margin-bottom:8px">How to play</h2><ol class="steps" id="shL"></ol></div><button class="cta" id="shP">Play</button></div></div>
+<div id="sheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="shT"></h1><button class="ibtn static" id="shX" aria-label="Close">×</button></div><div class="hero orb pre" id="shA"></div><p class="muted" id="shD" style="margin:0"></p><div><h2 style="margin-bottom:8px">How to play</h2><ol class="steps" id="shL"></ol></div><p class="small muted" id="shR" style="margin:0"></p><button class="cta" id="shP">Play</button></div></div>
 
 <div id="chalSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="chT"></h1><button class="ibtn static" id="chX" aria-label="Close">×</button></div><p class="muted" id="chD" style="margin:0"></p><button class="cta" id="chGo">Accept the challenge</button></div></div>
 <div id="fbSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Help shape Plugame</h1><button class="ibtn static" id="fbX" aria-label="Close">×</button></div><p class="small muted" id="fbN" style="margin:0"></p><div id="fbBody" class="stack" style="gap:8px"></div><div class="row" style="gap:8px"><button class="cta" id="fbNext">Send</button><button class="cta alt" id="fbSkip" style="max-width:110px">Skip</button></div></div></div>
@@ -520,54 +522,27 @@ round.<span class="k">finish</span>({ score: 1280 })          <span class="c">//
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const CATS=['Cards','Tiles','Match','Mind','Word','Arcade','Quick'];
-const HUE={Cards:328,Tiles:150,Match:285,Mind:190,Word:250,Arcade:215,Quick:28};
+const CATS=['Classics','Puzzle','Arcade','Word'];
+const HUE={Classics:150,Puzzle:285,Arcade:215,Word:28};
 const RAW=`
-klondike|Klondike|Cards|K♠|The classic solitaire. 90 seconds on the same deal as everyone, then finish at your own pace.||Tap a card to send it to the best legal spot;Build columns down in alternating colors, suits up from the ace;Tap the stock for a new card
-spider|Spider|Cards|🕷|One-suit Spider solitaire. Build full runs from king to ace.||Tap a card or a run to move it onto a card one rank higher;A full king-to-ace run leaves the table;Tap the stock to deal a new row
-freecell|FreeCell|Cards|▢▢|Every card is face up. Plan your way home with four free cells.||Tap a card to move it to the best legal spot;Build down in alternating colors, park single cards in free cells;Send all four suits home from ace to king
-peaks|Tri Peaks|Cards|▲▲▲|Clear three peaks of cards by playing one rank up or down.||Tap a face-up card one rank above or below your card;Keep a streak going, each card in a row is worth more;Draw from the stock when stuck, it resets the streak
-pyramid|Pyramid|Cards|△13|Clear the pyramid by pairing cards that add up to 13.||Tap two free cards that add up to 13. Kings go alone;Use the card from the stock as one half of a pair;Clear the whole pyramid for a bonus
-golf|Golf|Cards|⛳|Fast solitaire. Clear seven columns onto one pile.||Tap the bottom card of a column if it is one rank above or below your card;Chain cards for a growing streak;Clear the table for a bonus and a new deal
-mahjong|Mahjong Sprint|Tiles|中|Classic mahjong solitaire on a 90-second clock. Same board for everyone.||Tap two matching tiles that are free: nothing on top, and open on the left or right;Match quickly to build a combo up to ×5;Clear the board for a time bonus
-connect|Mahjong Connect|Tiles|⌐¬|Link identical tiles with a path of at most two turns.||Tap two identical tiles;They clear if a free path with two turns or fewer joins them;Match quickly for a combo
-tiles3|Tile Trio|Tiles|3×|Collect three of a kind before the tray fills up.||Tap a free tile to move it to the tray;Three of a kind leave the tray;Seven tiles in the tray ends the round
-merge|2048|Tiles|2ⁿ|Swipe to merge tiles toward 2048.||Use the arrow keys or swipe;Equal tiles merge and score their sum;The round ends when no move is left
-sort|Ball Sort|Tiles|⫴|Sort the balls until every tube holds one color.||Tap a tube to lift its top ball;Tap another tube to drop it on the same color or into an empty tube;Finish a level for a bonus and a harder one
-memory|Tile Memory|Tiles|▣?|Find the matching pairs hidden under the tiles.||Tap two tiles to flip them;A matching pair stays open;Find pairs back to back for a streak
-jewels|Jewel Swap|Match|◆◆◆|Classic match 3. Swap gems, chain cascades.||Swipe a gem or tap two neighbors to swap them;Line up three or more of a kind;Cascades multiply the score
-bubbles|Bubble Pop|Match|◍|Aim, shoot and pop groups of three.||Drag to aim, release to shoot. Walls bounce;Three or more of a color pop, anything left hanging falls;Six misses add a row. Crossing the line costs 100 points
-collapse|Collapse|Match|▤↑|Tap groups before the rising stack reaches the top.||Tap a group of two or more same-colored blocks;Bigger groups score much more;New rows rise faster over time
-blocks|Block Fit|Match|▦|Drag blocks onto the board and clear full lines.||Drag one of the three blocks onto the board;A full row or column clears;Clear lines on back-to-back moves for a streak
-topple|Topple|Match|◎→|Sling balls at the towers and knock down every gem.||Drag back anywhere on the picture to aim;Release to shoot, you have six balls;Most gems down wins, spare balls add a bonus
-fall|Drop Blocks|Match|▙▟|Falling blocks. Complete rows to clear them.||Arrow keys move and turn the piece, space drops it;On touch, tap beside the piece to move it and on it to turn it;Clear several rows at once for a big score
-sudoku|Sudoku 6|Mind|6×6|Quick 6x6 Sudoku with one solution.||Tap a cell, then a number;Each row, column and box holds 1 to 6 once;A wrong number costs 10 points
-nono|Nonogram|Mind|▚|Paint the hidden picture from the row and column counts.||Tap a cell to fill it;Each number is a run of filled cells in that line;A count turns green when its line is right
-mines|Mine Sweep|Mind|⚑|Classic minesweeper on a 9x9 field.||Tap to open a cell. The first tap is always safe;A number counts the mines around that cell;Use flag mode to mark mines
-flow|Dot Link|Mind|●─●|Connect each pair of dots without crossing lines.||Drag from a dot to its twin;Lines cannot cross or overlap;Connect every pair to finish the level
-lights|Lights Out|Mind|◐|Turn every light off. Each tap flips a cross of five.||Tap a light to flip it and its four neighbors;Fewer taps score more;Each level starts with more lights on
-pipes|Pipes|Mind|╔╝|Rotate the pipes until all of them connect to the source.||Tap a pipe to rotate it;Lit pipes are connected to the source in the middle;Light all 25 to finish the puzzle
-five|Five|Word|W5|Guess the hidden 5-letter word in six tries. Solve as many as you can.||Type a word and press enter;Green is the right spot, yellow is elsewhere in the word;Fewer guesses score more, then a new word starts
-groups|Four Groups|Word|4×4|Sort sixteen words into four hidden groups.||Tap four words that belong together and submit;Four mistakes reveal the answer;Solve it for a bonus and a new puzzle
-anagram|Anagram Dash|Word|↻A|Unscramble as many words as you can.||Tap the letters in the right order;Tap the answer row to take a letter back;Solve words back to back for a streak
-wsearch|Word Search|Word|⌕A|Find six hidden words in the grid.||Drag from the first letter of a word to its last;Words run across, down and diagonally;Find them back to back for a streak
-typo|Typo Hunt|Word|✗|One word in each line is misspelled. Tap it first.||Read the line;Tap the misspelled word;Eight lines, fastest wins
-ladder|Clue Ladder|Word|≣|Clues point to one hidden category. Fewer clues used, more points.||Read the clue and pick the category;Ask for another clue if unsure;Each extra clue lowers the prize
-circuit|Circuit|Arcade|◯|A real track, four laps, rivals on the road with you.||Steer with the two buttons or the arrow keys;Stay on the asphalt, grass slows you down;First to finish four laps wins
-hills|Hill Hopper|Arcade|◠|Drive a bouncy car over the hills to the flag without cooking the engine.||Hold Gas to drive, but watch the heat bar;Lift off before it fills, or the engine cuts out;First to the flag wins
-runner|Night Run|Arcade|⇅|Sprint down a three-lane road. Dodge, jump, slide and grab coins.||Left and right change lanes;Jump the low barriers, slide under the high bars;Distance plus coins is your score
-bricks|Brick Storm|Arcade|▬●|Classic brick breaker with rising speed.||Drag to move the paddle;Hit the ball off the paddle edge to angle it;Clear a wave for a bonus, three balls per round
-snake|Snake|Arcade|∿|The classic. Eat, grow, do not crash.||Use the arrow keys or swipe to turn;Each bite scores more as you grow;Three lives per round
-marble|Marble Chain|Arcade|◉→|Shoot marbles into the moving chain before it reaches the end.||Drag to aim, release to shoot;Three or more of a color pop and the chain closes up;Chain reactions multiply the score
-rocket|Rocket|Quick|↗|The multiplier climbs until it blows. Cash out first.||Watch the multiplier climb;Cash out before the blast;Five launches, most points wins
-deploy|Deploy Friday|Quick|↑↑|Every deploy adds points and raises the crash risk.||Deploy to add points;Cash out to keep them;A crash wipes everything
-deadon|Dead On|Quick|5.00|Stop a hidden clock at exactly 5.00 seconds.||Press Start, the clock hides after 2 seconds;Press Stop at 5.00;Closest of four tries wins
-hilo|Hi-Lo Streak|Quick|↑↓|Will the next card be higher or lower?||Choose Higher or Lower;A tie counts as correct;Streaks multiply your points
-whack|Whack-a-Bug|Quick|✺|Bugs pop up in the grid. Squash more than the room.||Tap the bug before it moves;A miss costs 5 points;Most points in 30 seconds wins
-vault|Vault|Quick|▩|Three vaults, one prize. Pick, then stay or switch.||Pick a vault;One empty vault opens;Stay or switch, six rounds
+klondike|Solitaire|Classics|K♠|The classic Klondike solitaire everyone knows.||Goal: move all cards to the four suit piles at the top, ace to king;Drag a card onto another card, or just tap it and it moves to the best spot. Columns go down in alternating colors. Tap the deck for a new card;You score for every card sent home and every card turned over. Highest score when the time ends wins
+freecell|FreeCell|Classics|▢▢|Solitaire with all cards face up and four free cells.||Goal: move all cards to the four suit piles, ace to king;Drag or tap cards. Columns go down in alternating colors. Park a single card in one of the four free cells on the left;You score for every card sent home and for building ordered columns
+mahjong|Mahjong|Classics|中|Classic mahjong solitaire. Remove matching tiles in pairs.||Goal: clear the board by removing pairs of identical tiles;Tap two identical tiles. A tile is free when nothing lies on it and its left or right side is open. Free tiles are bright;Each pair scores. Quick pairs in a row build a combo. Clear the board for a time bonus
+mines|Minesweeper|Classics|⚑|The classic. Open every cell that is not a mine.||Goal: open all cells without hitting a mine;Click a cell to open it. A number tells how many mines touch that cell. Switch on flag mode to mark mines;You score for every opened cell and a bonus for a cleared field. A mine costs 100 points
+sudoku|Sudoku|Classics|6×6|A quick 6 by 6 Sudoku.||Goal: fill the grid so every row, column and box has the numbers 1 to 6 once;Click a cell, then click a number below the board;Each correct number scores, a wrong one costs 10 points. Finish a grid for a bonus and a new one
+merge|2048|Puzzle|2048|Slide the tiles and merge equal numbers.||Goal: merge tiles into bigger and bigger numbers;Use the arrow keys, or swipe, to slide all tiles. Two equal tiles that touch become one;Every merge scores the value of the new tile
+jewels|Match 3|Puzzle|◆◆◆|Swap gems to line up three of a kind.||Goal: make lines of three or more identical gems;Drag a gem onto its neighbor, or click two neighbors, to swap them;Each cleared gem scores. Chain reactions multiply the points
+bubbles|Bubble Shooter|Puzzle|◍|Shoot bubbles and pop groups of three.||Goal: pop bubbles by joining three or more of the same color;Move the mouse to aim and click to shoot. Shots bounce off the walls;Popped bubbles score, bubbles left hanging score double. Six misses add a row
+blocks|Block Puzzle|Puzzle|▦|Fit blocks on the board and clear full lines.||Goal: place blocks and complete full rows or columns to clear them;Drag one of the three blocks from the bottom onto the board;Placed cells and cleared lines score. Clearing on back-to-back moves builds a streak
+memory|Memory|Puzzle|▣?|Find all the matching pairs.||Goal: find every pair of identical tiles;Click two tiles to turn them over. A matching pair stays open;Each pair scores. Pairs found back to back score more
+snake|Snake|Arcade|∿|Eat, grow, and do not crash.||Goal: eat as many dots as you can;Steer with the arrow keys or by swiping. Do not hit the wall or yourself;Each dot scores more as you grow. You have three lives
+fall|Falling Blocks|Arcade|▙▟|Stack falling pieces and clear full rows.||Goal: complete full rows so they disappear;Left and right arrows move the piece, up turns it, down speeds it up, space drops it;Clearing several rows at once scores much more
+bricks|Brick Breaker|Arcade|▬●|Bounce the ball and break every brick.||Goal: break all the bricks;Move the mouse or use the arrow keys to move the paddle and keep the ball in play;Each brick scores, higher rows score more. You have three balls
+five|Word Guess|Word|W5|Guess the hidden five-letter word in six tries.||Goal: find the hidden five-letter word;Type a word and press enter. Green means the right letter in the right place, yellow means the letter is elsewhere in the word;Fewer guesses score more. After each word a new one starts
+wsearch|Word Search|Word|⌕A|Find the hidden words in the letter grid.||Goal: find all six words listed under the grid;Press on the first letter of a word and drag to its last letter. Words run across, down and diagonally;Longer words score more. Find all six for a bonus and a new grid
 `;
 const GAMES=[];{const n={};RAW.trim().split('\n').forEach(l=>{const[id,name,cat,art,desc,fl='',how='']=l.split('|'),i=n[cat]=(n[cat]||0)+1,h=HUE[cat]+i*9;
- GAMES.push({id,name,cat,art,desc,how:how.split(';'),solo:fl.includes('s'),playable:true,community:fl.includes('c'),by:fl.includes('c')?(id==='slide'?'@mint_tea':'@0xDara'):'Meanwhile',c1:`hsl(${h} 95% 63%)`,c2:`hsl(${h+48} 90% 56%)`,now:40+(id.length*37+i*53)%300})})}
+ GAMES.push({id,name,cat,art,desc,how:how.split(';'),solo:fl.includes('s'),playable:true,community:fl.includes('c'),by:fl.includes('c')?(id==='slide'?'@mint_tea':'@0xDara'):'Plugame',c1:`hsl(${h} 95% 63%)`,c2:`hsl(${h+48} 90% 56%)`,now:40+(id.length*37+i*53)%300})})}
 const ME={n:'you',cc:'FI',c:'#ffffff'};
 const RIVALS=[{n:'kaisa_dev',cc:'FI',c:'#2fd4ff',t:17.5},{n:'rafa.codes',cc:'BR',c:'#ff5ca8',t:22},{n:'mint_tea',cc:'JP',c:'#3ee6a0',t:27.5},{n:'0xDara',cc:'NG',c:'#a78bff',t:34}];
 let cat='All',cur=GAMES.find(g=>g.id==='mahjong'),sessionSec=8,waiting=false,waitingAt=null,roundTimer=null,rating=1420;
@@ -592,12 +567,12 @@ function capture(){const st=$('stage');const c0=cur;GAMES.forEach(g=>{const e=EN
   if(e.snap){const u=e.snap();if(u)SHOT[g.id]={c:'',h:'<img class="cvshot" alt="" src="'+u+'">'}}else SHOT[g.id]={c:st.className.replace('glass',''),h:st.innerHTML.replace(/ id="[^"]*"/g,'').replace(/<input[^>]*>/g,'<span class="kin" style="display:block;color:var(--muted)">type here</span>').replace(/<button/g,'<span').replace(/<\/button>/g,'</span>').replace(/<code/g,'<span').replace(/<\/code>/g,'</span>')}}catch(err){console.error(g.id,err)}
   clearInterval(fx);if(e.stop)e.stop();rid++});cur=c0;st.innerHTML='';st.className=''}
 function openSheet(g,inRound){$('shT').textContent=g.name;const a=$('shA');a.style.setProperty('--c1',g.c1);a.style.setProperty('--c2',g.c2);a.innerHTML=shotHTML(g);
- $('shD').textContent=g.desc;$('shL').innerHTML=g.how.map(h=>`<li>${h}</li>`).join('');$('shP').textContent=inRound?'Back to the game':'Play';
+ $('shD').textContent=g.desc;$('shR').textContent='You play the same board as four other players for '+(ENG[g.id].len>=120?(ENG[g.id].len/60)+' minutes':ENG[g.id].len+' seconds')+'. The bars on the side show everyone\'s score. The highest score when the time ends wins.';$('shL').innerHTML=g.how.map(h=>`<li>${h}</li>`).join('');$('shP').textContent=inRound?'Back to the game':'Play';
  $('shP').onclick=()=>{$('sheet').hidden=true;if(!inRound){cur=g;startMatch()}};$('sheet').hidden=false}
 const byCat=c=>GAMES.filter(g=>g.cat===c);
 function renderChips(){$('chips').innerHTML='';['All',...CATS].forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c;b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;renderChips();renderCatalog()};$('chips').append(b)})}
 function renderCatalog(){const el=$('catalog');
- el.innerHTML=cat==='All'?CATS.map(c=>`<div class="rowhead"><h3>${c}</h3><button class="seeall" data-c="${c}">All 6 →</button></div><div class="hrow">${byCat(c).map(tileHTML).join('')}</div>`).join(''):`<div class="grid">${byCat(cat).map(tileHTML).join('')}</div>`;
+ el.innerHTML=cat==='All'?CATS.map(c=>`<div class="rowhead"><h3>${c}</h3><button class="seeall" data-c="${c}">All ${byCat(c).length} →</button></div><div class="hrow">${byCat(c).map(tileHTML).join('')}</div>`).join(''):`<div class="grid">${byCat(cat).map(tileHTML).join('')}</div>`;
  el.querySelectorAll('.tile').forEach(b=>b.onclick=()=>openDetail(GAMES.find(g=>g.id===b.dataset.g)));
  el.querySelectorAll('.ibtn').forEach(b=>b.onclick=()=>openSheet(GAMES.find(g=>g.id===b.dataset.info),false));
  el.querySelectorAll('.seeall').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderChips();renderCatalog();window.scrollTo(0,0)})}
@@ -616,7 +591,7 @@ $('dPlay').onclick=()=>startMatch();
 function leave(){mid++;if(!ended){ended=true;rid++;clearInterval(roundTimer);clearInterval(fx);if(eng&&eng.stop)eng.stop()}}
 $('navBack').onclick=()=>{const to=BACK[scr]||'home';leave();if(to==='detail')openDetail(cur);else{if(to==='home')tint(null);show(to)}};
 $('navHome').onclick=()=>{leave();tint(null);show('home')};
-$('dInfo').onclick=()=>openSheet(cur,false);$('rInfo').onclick=()=>openSheet(cur,true);$('shX').onclick=()=>{$('sheet').hidden=true};
+$('dInfo').onclick=()=>openSheet(cur,false);$('rInfo').onclick=()=>openSheet(cur,true);$('shX').onclick=()=>{dailyGo=chalGo=false;$('sheet').hidden=true};
 $('sheet').onclick=e=>{if(e.target.id==='sheet')$('sheet').hidden=true};
 
 /* submit a game (demo) */
@@ -646,7 +621,7 @@ let player=pget();
 const uuid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16));
 function needNick(cb){if(player){cb();return}const i=$('nickIn');i.value='player_'+Math.floor(1000+Math.random()*9000);$('nickErr').hidden=true;$('nickSheet').hidden=false;
  $('nickGo').onclick=()=>{const v=i.value.trim();if(!NICKRE.test(v)){$('nickErr').hidden=false;return}player={id:uuid(),nick:v};pset(player);rpc('register_player',{p_id:player.id,p_nick:v});$('nickSheet').hidden=true;cb()};
- $('nickX').onclick=()=>{$('nickSheet').hidden=true}}
+ $('nickX').onclick=()=>{dailyGo=chalGo=false;$('nickSheet').hidden=true}}
 const recOK=g=>!g.solo&&ENG[g.id]&&(ENG[g.id].resume||g.id==='mahjong'||g.id==='peaks');
 function preRivals(g,seed){if(!g||!recOK(g))return;const c=recCache[g.id];if(c&&Date.now()-c.t<60000)return;recCache[g.id]={t:Date.now(),rows:[]};
  rpc('get_rivals',{p_game:g.id,p_seed:seed||null,p_exclude:player?player.id:null,p_n:4},2500).then(r=>{if(Array.isArray(r))recCache[g.id].rows=r.filter(x=>x&&NICKRE.test(x.nick)&&Array.isArray(x.timeline)&&x.timeline.length>1&&Number.isFinite(x.score))})}
@@ -692,11 +667,13 @@ function openFeedback(){lset('pg-fb','1');fbI=0;$('fbSheet').hidden=false;fbShow
 let free=false,dailyGo=false,dailyOn=false,dmem={};
 const today=o=>new Date(Date.now()+(o||0)*864e5).toISOString().slice(0,10);
 const dget=()=>{try{return JSON.parse(localStorage.getItem('mw-daily'))||dmem}catch(e){return dmem}},dset=d=>{dmem=d;try{localStorage.setItem('mw-daily',JSON.stringify(d))}catch(e){}};
-const DAILY=['mahjong','klondike','jewels','peaks','blocks','bubbles','connect'];
+const DAILY=['mahjong','klondike','jewels','mines','blocks','bubbles','wsearch'];
 const dailyGame=()=>GAMES.find(g=>g.id===DAILY[Math.floor(Date.now()/864e5)%DAILY.length]);
 function renderDaily(){const d=dget(),g=dailyGame(),done=d.last===today(),alive=done||d.last===today(-1);$('dailyK').textContent='Daily challenge · '+today();$('dailyN').textContent=g.name;
  $('dailyS').textContent=done?'Done today. Best '+(d.best||0).toLocaleString('en-US')+' pts. Streak '+d.streak+(d.streak===1?' day':' days'):'One board a day, the same for everyone'+(alive&&d.streak?'. Streak '+d.streak+(d.streak===1?' day':' days'):'')}
-function startMatch(){needNick(startMatch0)}
+let skipHow=false;const howSeen={};
+function firstTime(cb){const k='pg-how-'+cur.id;if(skipHow||howSeen[k]||lget(k)){cb();return}howSeen[k]=1;lset(k,'1');openSheet(cur,false)}
+function startMatch(){needNick(()=>firstTime(startMatch0))}
 function startMatch0(){const m=++mid;tint(cur);$('mName').textContent=cur.name;if(waiting){setWaiting(false);sessionSec=3}
  dailyOn=dailyGo;dailyGo=false;chalOn=chalGo&&!!chal;chalGo=false;const seed=chalOn?chal.seed:dailyOn?today().replace(/-/g,''):String(10000+Math.floor(Math.random()*89999));$('seedA').textContent='#'+seed;
  REC=recOK(cur)?((recCache[cur.id]||{}).rows||[]).slice(0,4):[];if(chalOn&&recOK(cur))REC=chalRivals();RIVALS.forEach((p,i)=>{p.n=REC[i]?REC[i].nick:NICK0[i]});
@@ -798,13 +775,26 @@ function SOL(kind){const K=kind==='k',F=kind==='f',S=kind==='s';return{...G2,len
  cellTap(k){return this.single(this.cells[k],()=>{const c=this.cells[k];this.cells[k]=null;return c})},
  stockTap(){if(this.done)return false;if(K){if(this.stock.length){this.save();const c=this.stock.pop();c.up=true;this.waste.push(c)}else if(this.waste.length){this.save();this.stock=this.waste.reverse();this.waste=[]}else return false;SFX.play('flip');return true}
   if(S&&this.stock.length){this.save();this.p.forEach(p=>{if(this.stock.length)p.push({id:this.stock.pop(),up:true})});this.after(this.C.W/2,this.ty);return true}return false},
- down(x,y){const col=Math.max(0,Math.min(this.n-1,Math.floor((x-this.x0)/this.gx)));if(y<this.ty-5){if(K){if(col===0)this.stockTap();else if(col===1)this.wasteTap()}else if(F){if(col<4)this.cellTap(col)}else if(col<2)this.stockTap();return}
-  const p=this.p[col],ys=this.ys(p);for(let i=p.length-1;i>=0;i--)if(y>=ys[i]&&(i<p.length-1||y<=ys[i]+this.ch)){this.tapCard(col,i);return}},
- paint(g){const cw=this.cw,ch=this.ch,y=46,X=i=>this.px(i);
+ hit(x,y){const col=Math.max(0,Math.min(this.n-1,Math.floor((x-this.x0)/this.gx)));if(y<this.ty-5){if(K){if(col===0)return{t:'stock'};if(col===1&&this.waste.length)return{t:'waste'}}else if(F){if(col<4&&this.cells[col])return{t:'cell',k:col}}else if(col<2)return{t:'stock'};return null}
+  const p=this.p[col],ys=this.ys(p);for(let i=p.length-1;i>=0;i--)if(y>=ys[i]&&(i<p.length-1||y<=ys[i]+this.ch))return{t:'pile',col,i};return null},
+ down(x,y){const h=this.hit(x,y);this.dg=null;if(!h||this.done)return;if(h.t==='stock'){this.stockTap();return}
+  let cards=null;if(h.t==='pile'){const p=this.p[h.col];if(p[h.i].up&&this.okRun(p.slice(h.i)))cards=p.slice(h.i)}else cards=[h.t==='waste'?this.waste[this.waste.length-1]:this.cells[h.k]];this.dg={h,cards,x,y,x0:x,y0:y,mv:false}},
+ drag(x,y){const d=this.dg;if(!d)return;d.x=x;d.y=y;if(Math.hypot(x-d.x0,y-d.y0)>8)d.mv=true},
+ up(x,y){const d=this.dg;this.dg=null;if(!d)return;const h=d.h;if(!d.mv||!d.cards){if(h.t==='pile')this.tapCard(h.col,h.i);else if(h.t==='waste')this.wasteTap();else this.cellTap(h.k);return}
+  if(!this.dropOn(d,Math.max(0,Math.min(this.n-1,Math.floor((x-this.x0)/this.gx))),y<this.ty-5))SFX.play('bad')},
+ take(h){if(h.t==='pile')return this.p[h.col].splice(h.i);if(h.t==='waste')return[this.waste.pop()];const c=this.cells[h.k];this.cells[h.k]=null;return[c]},
+ dropOn(d,col,top){const c=d.cards[0],n=d.cards.length,h=d.h;if(this.done)return false;
+  if(top){const fc=K?col-3:col-4;if(!S&&n===1&&fc>=0&&fc<4&&this.home(c)){this.save();this.f[Math.floor(c.id/13)].push(this.take(h)[0]);this.after(d.x,d.y);return true}
+   if(F&&n===1&&col<4&&this.cells[col]===null&&h.t!=='cell'){this.save();this.cells[col]=this.take(h)[0];this.after(d.x,d.y);return true}return false}
+  if(h.t==='pile'&&h.col===col)return false;const dest=this.p[col];if(!this.fits(c,dest))return false;
+  if(F){const emp=this.p.filter(q=>!q.length).length-(dest.length?0:1),fr=this.cells.filter(v=>v===null).length;if(n>(fr+1)*2**Math.max(0,emp))return false}
+  this.save();dest.push(...this.take(h));this.after(d.x,d.y);return true},
+ paint(g){const cw=this.cw,ch=this.ch,y=46,X=i=>this.px(i),dgc=this.dg&&this.dg.mv&&this.dg.cards&&this.dg.h.t==='pile'?this.dg.cards:this.dg&&this.dg.mv&&this.dg.cards?[]:null;
   if(K){if(this.stock.length)drawCard(g,X(0),y,cw,ch,0,false);else slot(g,X(0),y,cw,ch);if(this.waste.length)drawCard(g,X(1),y,cw,ch,this.waste[this.waste.length-1].id,true);else slot(g,X(1),y,cw,ch);this.f.forEach((f,i)=>{if(f.length)drawCard(g,X(3+i),y,cw,ch,f[f.length-1].id,true);else{slot(g,X(3+i),y,cw,ch);g.fillStyle='rgba(255,255,255,.3)';g.font=cw*.5+'px system-ui';g.textAlign='center';g.fillText('♠♥♦♣'[i],X(3+i)+cw/2,y+ch*.62);g.textAlign='left'}})}
   else if(F){this.cells.forEach((c,i)=>{if(c)drawCard(g,X(i),y,cw,ch,c.id,true);else slot(g,X(i),y,cw,ch)});this.f.forEach((f,i)=>{if(f.length)drawCard(g,X(4+i),y,cw,ch,f[f.length-1].id,true);else{slot(g,X(4+i),y,cw,ch);g.fillStyle='rgba(255,255,255,.3)';g.font=cw*.5+'px system-ui';g.textAlign='center';g.fillText('♠♥♦♣'[i],X(4+i)+cw/2,y+ch*.62);g.textAlign='left'}})}
   else{if(this.stock.length){for(let i=0;i<Math.ceil(this.stock.length/10);i++)drawCard(g,X(0)+i*5,y,cw,ch,0,false)}else slot(g,X(0),y,cw,ch);g.fillStyle='rgba(255,255,255,.8)';g.font='600 12px ui-monospace,monospace';g.fillText(this.stock.length?'tap to deal a row':'no more deals',X(0)+cw+30,y+ch/2+4)}
-  this.p.forEach((p,i)=>{if(!p.length){slot(g,X(i),this.ty,cw,ch);return}const ys=this.ys(p);p.forEach((c,j)=>drawCard(g,X(i),ys[j],cw,ch,c.id,c.up))});
+  this.p.forEach((p,i)=>{if(!p.length){slot(g,X(i),this.ty,cw,ch);return}const ys=this.ys(p);p.forEach((c,j)=>{if(!(dgc&&dgc.includes(c)))drawCard(g,X(i),ys[j],cw,ch,c.id,c.up)})});
+  if(dgc)dgc.forEach((c,j)=>drawCard(g,this.dg.x-cw/2,this.dg.y-ch*.3+j*ch*.36,cw,ch,c.id,true,'rgba(255,210,63,.9)'));
   hud(g,this.s+' pts',K?this.nf()+'/52 home':F?this.nf()+'/52 home':this.runs+'/8 runs')}}}
 const JS_DOM=/jsdom/i.test(navigator.userAgent);
 function cvs(st,H,ctl){st.className='panelg glass cvg';st.innerHTML='<canvas class="gcv"></canvas><div class="row ctlrow">'+ctl+'</div>';const c=st.querySelector('canvas'),W=gW(),d=Math.min(2,window.devicePixelRatio||1);c.width=W*d;c.height=H*d;c.style.width=W+'px';c.style.height=H+'px';let g=null;if(!JS_DOM){try{g=c.getContext('2d')}catch(e){}}if(g){g.setTransform(d,0,0,d,0,0);if(!g.roundRect)g.roundRect=function(x,y,w,h){this.rect(x,y,w,h)}}return{c,g,W,H}}
@@ -1905,7 +1895,8 @@ function endRound(){if(ended)return;if(free){free=false;ended=true;clearInterval
  const rows=eng.rows(t).map((r,i)=>({n:who[i].n,c:who[i].c,me:who[i].me,...r}));
  REC.forEach((r,i)=>{if(rows[i+1])Object.assign(rows[i+1],{score:r.score,label:fmt(r.score)+' pts'})});
  const myScore=Math.max(0,Math.min(200000,Math.round(rows[0].score)||0)),wasDaily=dailyOn,gid=cur.id;
- if(player&&eng.me){TL.push(Math.round(Math.max(0,Math.min(1,eng.me()||0))*100)/100);rpc('submit_round',{p_id:player.id,p_game:gid,p_seed:seedNow.replace(/\D/g,'').slice(0,12)||'0',p_score:myScore,p_timeline:TL,p_daily:wasDaily}).then(()=>{delete recCache[gid];if(wasDaily)rpc('daily_board',{p_game:gid,p_day:null,p_limit:5}).then(b=>{if(Array.isArray(b)&&b.length&&cur.id===gid)$('dailyNote').textContent+=' Top today: '+b.map((x,i)=>(i+1)+'. '+x.nick+' '+fmt(x.score)).join('   ')})})}
+ $('saveNote').textContent=player?'Saving your result…':'';
+ if(player&&eng.me){TL.push(Math.round(Math.max(0,Math.min(1,eng.me()||0))*100)/100);rpc('submit_round',{p_id:player.id,p_game:gid,p_seed:seedNow.replace(/\D/g,'').slice(0,12)||'0',p_score:myScore,p_timeline:TL,p_daily:wasDaily}).then(r=>{if(cur.id===gid)$('saveNote').textContent=r!=null?'Result saved.':'Result not saved. The server could not be reached.';delete recCache[gid];if(wasDaily)rpc('daily_board',{p_game:gid,p_day:null,p_limit:5}).then(b=>{if(Array.isArray(b)&&b.length&&cur.id===gid)$('dailyNote').textContent+=' Top today: '+b.map((x,i)=>(i+1)+'. '+x.nick+' '+fmt(x.score)).join('   ')})})}
  rows.sort((a,b)=>b.score-a.score);
  $('rateBox').hidden=cur.solo;$('soloNote').hidden=!cur.solo;
  if(cur.solo){$('resTitle').textContent='Your score';$('place').textContent=fmt(Math.round(rows[0].score))}
@@ -1927,6 +1918,7 @@ $('again').onclick=()=>startMatch();
 $('toSession').onclick=()=>{const s=waitingAt?Math.round((Date.now()-waitingAt)/1000):0;$('returnTime').textContent=s+'s';show('back')};
 $('restart').onclick=()=>{setWaiting(false);sessionSec=8;tint(null);show('home')};
 
+const LEN={klondike:180,freecell:180,mahjong:180,sudoku:180,mines:180,wsearch:180,five:180,merge:180,blocks:180,fall:180,memory:120,jewels:120,bubbles:120,snake:120,bricks:120};Object.keys(LEN).forEach(k=>{if(k!=='mahjong')TARGET[k]=Math.round(TARGET[k]*LEN[k]/ENG[k].len);ENG[k].len=LEN[k]});
 capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));parseChal();$('lgFb').onclick=openFeedback;$('fbX').onclick=()=>{$('fbSheet').hidden=true};$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
 </script>
 </body>
