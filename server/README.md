@@ -1,6 +1,6 @@
 # Plugame server
 
-Supabase project `plugame` (region eu-west-1). The web app talks to it only through five database functions, using the project's publishable key. The two tables cannot be read or written directly from the browser.
+Supabase project `plugame` (region eu-west-1). The web app talks to it only through seven database functions, using the project's publishable key. The two tables cannot be read or written directly from the browser.
 
 ## Tables
 
@@ -16,6 +16,12 @@ Supabase project `plugame` (region eu-west-1). The web app talks to it only thro
 | `get_rivals(p_game, p_seed, p_exclude, p_n)` | Up to 8 recorded rounds by different players for a game, same seed first |
 | `daily_board(p_game, p_day, p_limit)` | Best score per player for a day's challenge |
 | `live_counts()` | Distinct players per game in the last 15 minutes |
+
+## Feedback
+
+- `questions`: the questions shown in the site's feedback sheet. `kind` is `choice` (with `options`, a JSON list) or `text`. Set `active` to false to hide one; `ord` sets the order.
+- `answers`: one answer per player per question. Read them in the Supabase table editor.
+- `get_questions()` and `submit_answer(p_player, p_question, p_choice, p_body)` are the two functions the site calls. Text answers are limited to 500 characters, 30 answers per player per hour.
 
 ## Known limits
 

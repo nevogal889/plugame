@@ -77,6 +77,8 @@ h2{font:500 12.5px/1.2 var(--body);margin:0;color:var(--muted)}
 .cta:active{transform:scale(.96)}
 .nickin{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--hair);background:var(--glass2);color:var(--text);font:600 17px var(--body);outline:none}
 .nickin:focus{border-color:rgba(255,255,255,.6)}
+.fbo.on{background:#f1e8d2;color:#1a1a22}
+textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
 .lnk{color:inherit;text-decoration:underline;font:inherit;padding:0}
 .legalb{font-size:14px;line-height:1.55;color:#d6d6de}
 .legalb h2{margin:14px 0 4px;font-size:15px}
@@ -138,7 +140,7 @@ h2{font:500 12.5px/1.2 var(--body);margin:0;color:var(--muted)}
   <div class="chips" id="chips" role="group" aria-label="Categories"></div>
   <div id="catalog" class="stack"></div>
   <button class="buildtile" id="openBuild"><span><span class="small muted">Open source</span><b>Build your own game</b><span class="small muted">Anyone can ship one. Here is what it takes.</span></span><span class="arr">→</span></button>
-  <p class="small muted" style="text-align:center;margin:6px 0 0"><button class="lnk" id="lgTerms">Terms</button> · <button class="lnk" id="lgPriv">Privacy</button> · plugamegroup@gmail.com</p>
+  <p class="small muted" style="text-align:center;margin:6px 0 0"><button class="lnk" id="lgFb">Give feedback</button> · <button class="lnk" id="lgTerms">Terms</button> · <button class="lnk" id="lgPriv">Privacy</button> · plugamegroup@gmail.com</p>
 </section>
 
 <style>
@@ -388,6 +390,9 @@ h2{font:500 12.5px/1.2 var(--body);margin:0;color:var(--muted)}
   <div class="stack" style="gap:6px" id="resList"></div>
   <p class="small muted" id="soloNote" hidden>Solo games rank on a daily leaderboard. It opens at launch.</p>
   <p class="small muted" id="dailyNote" hidden></p>
+  <p class="small" id="chalNote" style="margin:0;color:#ffd23f" hidden></p>
+  <div class="row" style="gap:8px"><button class="cta alt" id="shChal">Challenge a friend</button><button class="cta alt" id="shDaily" hidden>Share result</button></div>
+  <textarea id="shareBox" class="nickin" rows="3" readonly hidden style="font-size:13px"></textarea>
   <button class="cta alt" id="keep" hidden>Keep playing this board</button>
   <button class="cta alert" id="toSession">Back to Claude</button>
   <button class="cta alt" id="again">One more round</button>
@@ -503,6 +508,8 @@ round.<span class="k">finish</span>({ score: 1280 })          <span class="c">//
 </main>
 <div id="sheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="shT"></h1><button class="ibtn static" id="shX" aria-label="Close">×</button></div><div class="hero orb pre" id="shA"></div><p class="muted" id="shD" style="margin:0"></p><div><h2 style="margin-bottom:8px">How to play</h2><ol class="steps" id="shL"></ol></div><button class="cta" id="shP">Play</button></div></div>
 
+<div id="chalSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="chT"></h1><button class="ibtn static" id="chX" aria-label="Close">×</button></div><p class="muted" id="chD" style="margin:0"></p><button class="cta" id="chGo">Accept the challenge</button></div></div>
+<div id="fbSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Help shape Plugame</h1><button class="ibtn static" id="fbX" aria-label="Close">×</button></div><p class="small muted" id="fbN" style="margin:0"></p><div id="fbBody" class="stack" style="gap:8px"></div><div class="row" style="gap:8px"><button class="cta" id="fbNext">Send</button><button class="cta alt" id="fbSkip" style="max-width:110px">Skip</button></div></div></div>
 <div id="nickSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Pick a nickname</h1><button class="ibtn static" id="nickX" aria-label="Close">×</button></div>
 <p class="muted" style="margin:0">Other players see it next to your scores. No sign-up, no email.</p>
 <input id="nickIn" class="nickin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nickname">
@@ -654,7 +661,7 @@ const LEGAL={terms:['Terms of use',`<p>Last updated 10 December 2026.</p><p>Plug
 <h2>Content and code</h2><p>The site's source code is public on GitHub under the MIT license. The Plugame name and the look of the site stay with the operator.</p>
 <h2>Law</h2><p>Finnish law applies. If you are a consumer in the EU, the mandatory consumer protection rules of your country still apply to you.</p>`],
 privacy:['Privacy policy',`<p>Last updated 10 December 2026.</p><p>Controller: Nevo Gal, Helsinki, Finland. Contact: plugamegroup@gmail.com.</p>
-<h2>What we store</h2><p>A random player ID created in your browser, the nickname you choose, and for each round you finish: the game, the score, a short record of your progress during the round, and the time. We do not ask for your name, email or password, and we do not use advertising or analytics trackers.</p>
+<h2>What we store</h2><p>A random player ID created in your browser, the nickname you choose, and for each round you finish: the game, the score, a short record of your progress during the round, and the time. If you answer the feedback questions, we store your answers with your player ID. We do not ask for your name, email or password, and we do not use advertising or analytics trackers.</p>
 <h2>In your browser</h2><p>Your player ID, nickname and daily streak are kept in your browser's local storage. No cookies are set by Plugame.</p>
 <h2>Why, and on what basis</h2><p>To run the games, show rankings and replay rounds as rivals. The basis is our legitimate interest in running the service you asked to use (GDPR article 6(1)(f)).</p>
 <h2>Who processes it</h2><p>Supabase stores the database in the EU (Ireland). Cloudflare hosts the website and its script library. Google Fonts delivers the fonts. These providers receive technical data such as your IP address when your browser loads the site. Some of them are based in the United States and rely on the EU standard contractual clauses or the EU-US Data Privacy Framework.</p>
@@ -662,6 +669,26 @@ privacy:['Privacy policy',`<p>Last updated 10 December 2026.</p><p>Controller: N
 <h2>Your rights</h2><p>You can ask for a copy of your data, a correction, or deletion. Email plugamegroup@gmail.com and include your player ID, shown below. You can also complain to the Finnish Data Protection Ombudsman (tietosuoja.fi).</p>
 <p>Your player ID: <code id="lgId"></code></p><button class="cta alt" id="lgDel">Remove my player from this browser</button>`]};
 function openLegal(k){$('lgT').textContent=LEGAL[k][0];$('lgB').innerHTML=LEGAL[k][1];const id=$('lgId');if(id)id.textContent=player?player.id:'none yet';const d=$('lgDel');if(d)d.onclick=()=>{pset(null);player=null;d.textContent='Removed from this browser';d.disabled=true;$('lgId').textContent='none yet'};$('legal').hidden=false}
+/* sharing and feedback */
+const BASE=()=>location.origin+location.pathname;let lastRes=null,chal=null,chalGo=false,chalOn=false,finished=0;
+function flash(b,t){if(!b)return;const o=b.dataset.t||b.textContent;b.dataset.t=o;b.textContent=t;setTimeout(()=>{b.textContent=o},1800)}
+async function shareText(txt,btn){try{await navigator.clipboard.writeText(txt);flash(btn,'Copied. Paste it anywhere')}catch(e){const ta=$('shareBox');ta.value=txt;ta.hidden=false;ta.focus();ta.select();flash(btn,'Copy the text below')}}
+function parseChal(){let q;try{q=new URLSearchParams(location.search).get('c')}catch(e){return}if(!q)return;const m=q.split('.'),g=GAMES.find(x=>x.id===m[0]),sc=+m[2],nk=m.slice(3).join('.');
+ if(!g||!/^[0-9]{1,12}$/.test(m[1]||'')||!Number.isFinite(sc)||sc<0||sc>200000||!NICKRE.test(nk))return;chal={g,seed:m[1],score:Math.round(sc),nick:nk};
+ try{history.replaceState(null,'',location.pathname)}catch(e){}preRivals(g,chal.seed);$('chT').textContent=nk+' challenges you';$('chD').textContent=g.name+'. Same board, '+ENG[g.id].len+' seconds. Score to beat: '+fmt(chal.score)+' pts.';$('chalSheet').hidden=false;
+ $('chGo').onclick=()=>{$('chalSheet').hidden=true;cur=g;chalGo=true;startMatch()};$('chX').onclick=()=>{$('chalSheet').hidden=true}}
+function chalRivals(){const c=chal,rows=REC.slice(),i=rows.findIndex(r=>r.nick===c.nick&&r.score===c.score);let me;if(i>-1)me=rows.splice(i,1)[0];else{const f=Math.min(1,c.score/(((TARGET[c.g.id]||c.score||1))*1.25));me={nick:c.nick,score:c.score,timeline:[0,f*.25,f*.5,f*.75,f]}}return[me,...rows].slice(0,4)}
+const FBQ=[{id:'games_wanted',kind:'text',prompt:'Which games would you like to see here?',options:[]},{id:'three_minute',kind:'choice',prompt:'Would rounds of about 3 minutes work for you?',options:['Yes, I would play them','Sometimes','No, keep it to 90 seconds']},{id:'when_play',kind:'choice',prompt:'When do you play Plugame?',options:['While my AI agent works','On a break','Both']},{id:'anything_else',kind:'text',prompt:'Anything else we should change or add?',options:[]}];
+let fbQ=FBQ,fbI=0,fbPick=null;
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const fbId=()=>{if(player)return player.id;let a=lget('pg-anon');if(!a){a=uuid();lset('pg-anon',a)}return a};
+function fbShow(){const q=fbQ[fbI];if(!q){$('fbBody').innerHTML='<p style="margin:0">Thank you. Every answer is read.</p>';$('fbN').textContent='';$('fbNext').textContent='Close';$('fbSkip').hidden=true;$('fbNext').onclick=()=>{$('fbSheet').hidden=true};return}
+ fbPick=null;$('fbN').textContent=(fbI+1)+' of '+fbQ.length;$('fbNext').textContent='Send';$('fbSkip').hidden=false;const b=$('fbBody');b.innerHTML='';const h=document.createElement('h2');h.textContent=q.prompt;h.style.margin='0 0 10px';b.append(h);
+ if(q.kind==='choice')q.options.forEach(o=>{const c=document.createElement('button');c.className='cta alt fbo';c.textContent=o;c.onclick=()=>{fbPick=o;b.querySelectorAll('.fbo').forEach(x=>x.classList.toggle('on',x===c))};b.append(c)});
+ else{const t=document.createElement('textarea');t.className='nickin';t.id='fbTxt';t.maxLength=500;t.rows=4;t.placeholder='Type here';b.append(t)}
+ $('fbNext').onclick=()=>{const txt=q.kind==='text'?($('fbTxt').value||'').trim():null;if(q.kind==='choice'?!fbPick:!txt){flash($('fbNext'),q.kind==='choice'?'Pick one':'Write something or skip');return}
+  rpc('submit_answer',{p_player:fbId(),p_question:q.id,p_choice:q.kind==='choice'?fbPick:null,p_body:txt});fbI++;fbShow()};$('fbSkip').onclick=()=>{fbI++;fbShow()}}
+function openFeedback(){lset('pg-fb','1');fbI=0;$('fbSheet').hidden=false;fbShow();rpc('get_questions',{},2500).then(r=>{if(Array.isArray(r)&&r.length&&fbI===0){fbQ=r.filter(q=>q&&q.id&&q.prompt&&(q.kind==='text'||(q.kind==='choice'&&Array.isArray(q.options)&&q.options.length)));if(!fbQ.length)fbQ=FBQ;fbShow()}})}
 let free=false,dailyGo=false,dailyOn=false,dmem={};
 const today=o=>new Date(Date.now()+(o||0)*864e5).toISOString().slice(0,10);
 const dget=()=>{try{return JSON.parse(localStorage.getItem('mw-daily'))||dmem}catch(e){return dmem}},dset=d=>{dmem=d;try{localStorage.setItem('mw-daily',JSON.stringify(d))}catch(e){}};
@@ -671,8 +698,8 @@ function renderDaily(){const d=dget(),g=dailyGame(),done=d.last===today(),alive=
  $('dailyS').textContent=done?'Done today. Best '+(d.best||0).toLocaleString('en-US')+' pts. Streak '+d.streak+(d.streak===1?' day':' days'):'One board a day, the same for everyone'+(alive&&d.streak?'. Streak '+d.streak+(d.streak===1?' day':' days'):'')}
 function startMatch(){needNick(startMatch0)}
 function startMatch0(){const m=++mid;tint(cur);$('mName').textContent=cur.name;if(waiting){setWaiting(false);sessionSec=3}
- dailyOn=dailyGo;dailyGo=false;const seed=dailyOn?today().replace(/-/g,''):String(10000+Math.floor(Math.random()*89999));$('seedA').textContent='#'+seed;
- REC=recOK(cur)?((recCache[cur.id]||{}).rows||[]).slice(0,4):[];RIVALS.forEach((p,i)=>{p.n=REC[i]?REC[i].nick:NICK0[i]});
+ dailyOn=dailyGo;dailyGo=false;chalOn=chalGo&&!!chal;chalGo=false;const seed=chalOn?chal.seed:dailyOn?today().replace(/-/g,''):String(10000+Math.floor(Math.random()*89999));$('seedA').textContent='#'+seed;
+ REC=recOK(cur)?((recCache[cur.id]||{}).rows||[]).slice(0,4):[];if(chalOn&&recOK(cur))REC=chalRivals();RIVALS.forEach((p,i)=>{p.n=REC[i]?REC[i].nick:NICK0[i]});
  if(cur.solo){startRound(seed);return}
  $('matchTitle').textContent='Finding players…';$('count').textContent='';$('seats').innerHTML='';
  const d=document.createElement('div');d.className='seat in';d.innerHTML=seatHTML(ME,true);$('seats').append(d);
@@ -1887,15 +1914,20 @@ function endRound(){if(ended)return;if(free){free=false;ended=true;clearInterval
   $('delta').textContent=(d>0?'+':'')+d;$('delta').className='delta '+(d>0?'up':'down')}
  $('resList').innerHTML=rows.map((r,i)=>`<div class="res ${r.me?'me':''}"><span class="n">${cur.solo?'':i+1}</span><span class="av" style="background:${r.c}">${r.n.slice(0,2).toUpperCase()}</span><span>${r.n}${r.me?' (you)':''}</span><span class="n">${r.label}</span></div>`).join('');
  $('keep').hidden=!(eng.cont&&!eng.done);$('dailyNote').hidden=!dailyOn;
+ lastRes={gid:cur.id,name:cur.name,seed:seedNow,score:myScore,daily:dailyOn};finished++;$('shareBox').hidden=true;$('shDaily').hidden=!dailyOn;$('shChal').hidden=!/^[0-9]{1,12}$/.test(seedNow);
+ $('chalNote').hidden=!chalOn;if(chalOn)$('chalNote').textContent=myScore>=chal.score?'You beat '+chal.nick+' ('+fmt(chal.score)+' pts). Send the challenge back.':chal.nick+' still leads with '+fmt(chal.score)+' pts. Try the same board again.';
+ if(finished===3&&!lget('pg-fb'))setTimeout(()=>{if(scr==='result')openFeedback()},900);
  if(dailyOn){const d=dget(),td=today(),sc=Math.round(rows.find(r=>r.me).score);if(d.last!==td){d.streak=(d.last===today(-1)?d.streak||0:0)+1;d.last=td;d.best=sc}else d.best=Math.max(d.best||0,sc);dset(d);$('dailyNote').textContent='Daily challenge done. Streak: '+d.streak+(d.streak===1?' day':' days')+'. Your best today: '+d.best.toLocaleString('en-US')+' pts.';renderDaily()}
  if(!waiting)setWaiting(true);
  show('result')}
+$('shChal').onclick=()=>{const r=lastRes;if(!r)return;const nk=player?player.nick:'a_friend';shareText('I scored '+fmt(r.score)+' in '+r.name+' on Plugame. Same board, '+ENG[r.gid].len+' seconds. Beat me: '+BASE()+'?c='+r.gid+'.'+r.seed+'.'+r.score+'.'+encodeURIComponent(nk),$('shChal'))};
+$('shDaily').onclick=()=>{const r=lastRes,d=dget();if(!r)return;shareText('Plugame daily · '+today()+'\n'+r.name+': '+fmt(d.best||r.score)+' pts · streak '+(d.streak||1)+((d.streak||1)===1?' day':' days')+'\n'+BASE()+'?d=1',$('shDaily'))};
 $('keep').onclick=()=>{free=true;ended=false;$('clock').textContent='free play';$('race').hidden=true;$('banner').hidden=true;eng.resume();show('round')};
 $('again').onclick=()=>startMatch();
 $('toSession').onclick=()=>{const s=waitingAt?Math.round((Date.now()-waitingAt)/1000):0;$('returnTime').textContent=s+'s';show('back')};
 $('restart').onclick=()=>{setWaiting(false);sessionSec=8;tint(null);show('home')};
 
-capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
+capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));parseChal();$('lgFb').onclick=openFeedback;$('fbX').onclick=()=>{$('fbSheet').hidden=true};$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
 </script>
 </body>
 </html>
