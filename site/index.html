@@ -75,6 +75,13 @@ h2{font:500 12.5px/1.2 var(--body);margin:0;color:var(--muted)}
 .glass{background:var(--glass);border:1px solid var(--hair);border-radius:24px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .cta{display:block;width:100%;text-align:center;font:600 16px var(--body);color:#0a0a0c;background:#fff;border-radius:999px;padding:15px 18px;transition:transform .18s cubic-bezier(.3,1.5,.5,1)}
 .cta:active{transform:scale(.96)}
+.nickin{width:100%;padding:14px 16px;border-radius:16px;border:1px solid var(--hair);background:var(--glass2);color:var(--text);font:600 17px var(--body);outline:none}
+.nickin:focus{border-color:rgba(255,255,255,.6)}
+.lnk{color:inherit;text-decoration:underline;font:inherit;padding:0}
+.legalb{font-size:14px;line-height:1.55;color:#d6d6de}
+.legalb h2{margin:14px 0 4px;font-size:15px}
+.legalb p{margin:0 0 8px}
+.legalb code{font:500 12px var(--mono);overflow-wrap:anywhere}
 .cta.fb{padding:12px 0;min-width:0;flex:1;font-size:17px}
 .cta.alt{background:var(--glass2);color:var(--text);border:1px solid var(--hair)}
 .cta.alert{background:linear-gradient(135deg,#ff8a4c,#ff4d6d);color:#fff;box-shadow:0 10px 34px rgba(255,90,70,.4)}
@@ -131,6 +138,7 @@ h2{font:500 12.5px/1.2 var(--body);margin:0;color:var(--muted)}
   <div class="chips" id="chips" role="group" aria-label="Categories"></div>
   <div id="catalog" class="stack"></div>
   <button class="buildtile" id="openBuild"><span><span class="small muted">Open source</span><b>Build your own game</b><span class="small muted">Anyone can ship one. Here is what it takes.</span></span><span class="arr">→</span></button>
+  <p class="small muted" style="text-align:center;margin:6px 0 0"><button class="lnk" id="lgTerms">Terms</button> · <button class="lnk" id="lgPriv">Privacy</button> · plugame@gmail.com</p>
 </section>
 
 <style>
@@ -495,6 +503,13 @@ round.<span class="k">finish</span>({ score: 1280 })          <span class="c">//
 </main>
 <div id="sheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="shT"></h1><button class="ibtn static" id="shX" aria-label="Close">×</button></div><div class="hero orb pre" id="shA"></div><p class="muted" id="shD" style="margin:0"></p><div><h2 style="margin-bottom:8px">How to play</h2><ol class="steps" id="shL"></ol></div><button class="cta" id="shP">Play</button></div></div>
 
+<div id="nickSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Pick a nickname</h1><button class="ibtn static" id="nickX" aria-label="Close">×</button></div>
+<p class="muted" style="margin:0">Other players see it next to your scores. No sign-up, no email.</p>
+<input id="nickIn" class="nickin" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Nickname">
+<p class="small" id="nickErr" style="margin:0;color:#ff9a9a" hidden>Use 2 to 16 letters, digits, dots, dashes or underscores.</p>
+<button class="cta" id="nickGo">Play</button>
+<p class="small muted" style="margin:0">You must be 16 or older. By playing you accept the <button class="lnk" id="nkTerms">terms</button> and the <button class="lnk" id="nkPriv">privacy policy</button>.</p></div></div>
+<div id="legal" class="sheet" style="z-index:30" hidden><div class="sheetin legalin"><div class="row spread"><h1 id="lgT"></h1><button class="ibtn static" id="lgX" aria-label="Close">×</button></div><div id="lgB" class="legalb"></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -579,11 +594,11 @@ function renderCatalog(){const el=$('catalog');
  el.querySelectorAll('.tile').forEach(b=>b.onclick=()=>openDetail(GAMES.find(g=>g.id===b.dataset.g)));
  el.querySelectorAll('.ibtn').forEach(b=>b.onclick=()=>openSheet(GAMES.find(g=>g.id===b.dataset.info),false));
  el.querySelectorAll('.seeall').forEach(b=>b.onclick=()=>{cat=b.dataset.c;renderChips();renderCatalog();window.scrollTo(0,0)})}
-setInterval(()=>{let total=0;GAMES.forEach(g=>{if(!g.playable)return;g.now=Math.max(40,g.now+Math.round((Math.random()-.5)*6));total+=g.now;
+const liveTick=()=>{let total=0;GAMES.forEach(g=>{if(!g.playable)return;g.now=haveLive?(liveReal[g.id]||0):Math.max(40,g.now+Math.round((Math.random()-.5)*6));total+=g.now;
   const el=document.querySelector(`[data-now="${g.id}"]`);if(el)el.textContent=g.now});
- $('liveTotal').textContent=total.toLocaleString('en-US');if(!$('detail').hidden&&cur.playable)$('dNow').textContent=cur.now},2500);
+ $('liveTotal').textContent=total.toLocaleString('en-US');if(!$('detail').hidden&&cur.playable)$('dNow').textContent=cur.now};setInterval(liveTick,2500);
 
-function openDetail(g){cur=g;tint(g);const a=$('dArt');a.innerHTML=shotHTML(g);a.style.setProperty('--c1',g.c1);a.style.setProperty('--c2',g.c2);
+function openDetail(g){preRivals(g);cur=g;tint(g);const a=$('dArt');a.innerHTML=shotHTML(g);a.style.setProperty('--c1',g.c1);a.style.setProperty('--c2',g.c2);
  $('dCat').textContent=g.cat+' · by '+g.by+(g.community?' · community game':'');$('dName').textContent=g.name;$('dDesc').textContent=g.desc;
  $('dNow').textContent=g.playable?g.now:'0';$('dLen').textContent=(ENG[g.id]?ENG[g.id].len:60)+'s';$('dPl').textContent=g.solo?'Solo':'2–5';$('dPlL').textContent=g.solo?'score attack':'players';
  $('dPlay').disabled=!g.playable;$('dPlay').textContent=g.playable?'Play':'In development';show('detail')}
@@ -610,6 +625,43 @@ $('openSubmit').onclick=()=>{subPreview();show('submit')};$('backBuild').onclick
 
 /* matchmaking */
 function seatHTML(p,me){return `<span class="av" style="background:${p.c};--glow:${p.c}66">${p.n.slice(0,2).toUpperCase()}</span><span>${p.n}${me?' (you)':''}</span><span class="cc">${p.cc}</span>`}
+/* server: Supabase project "plugame". Both keys are public by design; tables are reachable only through the five functions. */
+const SB={url:'https://hqepnkyqmaetpwsmjygx.supabase.co',key:'sb_publishable_lxut9F8TnKM-IOgvMFH99Q_NQHuYeyy',alt:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhxZXBua3lxbWFldHB3c21qeWd4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MDQwMzgsImV4cCI6MjExMjQ4MDAzOH0.OfWZt6q522ffW7Ul1niCOpGoLIkEzC4tg7tHaaV2CcU'};
+let useAlt=false,haveLive=false,liveReal={},REC=[],TL=[],seedNow='0',recCache={},pmem=null;
+const NICK0=RIVALS.map(r=>r.n),NICKRE=/^[A-Za-z0-9_.-]{2,16}$/;
+async function rpc(fn,args,ms){if(typeof fetch!=='function')return null;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||4000);
+ try{const k=useAlt?SB.alt:SB.key,h={'Content-Type':'application/json',apikey:k};if(useAlt)h.Authorization='Bearer '+k;
+  const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{}),signal:ctl.signal});
+  if((r.status===401||r.status===403)&&!useAlt){useAlt=true;return await rpc(fn,args,ms)}
+  if(!r.ok)return null;return await r.json()}catch(e){return null}finally{clearTimeout(t)}}
+const pget=()=>{try{return JSON.parse(localStorage.getItem('pg-player'))||pmem}catch(e){return pmem}},pset=v=>{pmem=v;try{v?localStorage.setItem('pg-player',JSON.stringify(v)):localStorage.removeItem('pg-player')}catch(e){}};
+let player=pget();
+const uuid=()=>(typeof crypto!=='undefined'&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16));
+function needNick(cb){if(player){cb();return}const i=$('nickIn');i.value='player_'+Math.floor(1000+Math.random()*9000);$('nickErr').hidden=true;$('nickSheet').hidden=false;
+ $('nickGo').onclick=()=>{const v=i.value.trim();if(!NICKRE.test(v)){$('nickErr').hidden=false;return}player={id:uuid(),nick:v};pset(player);rpc('register_player',{p_id:player.id,p_nick:v});$('nickSheet').hidden=true;cb()};
+ $('nickX').onclick=()=>{$('nickSheet').hidden=true}}
+const recOK=g=>!g.solo&&ENG[g.id]&&(ENG[g.id].resume||g.id==='mahjong'||g.id==='peaks');
+function preRivals(g,seed){if(!g||!recOK(g))return;const c=recCache[g.id];if(c&&Date.now()-c.t<60000)return;recCache[g.id]={t:Date.now(),rows:[]};
+ rpc('get_rivals',{p_game:g.id,p_seed:seed||null,p_exclude:player?player.id:null,p_n:4},2500).then(r=>{if(Array.isArray(r))recCache[g.id].rows=r.filter(x=>x&&NICKRE.test(x.nick)&&Array.isArray(x.timeline)&&x.timeline.length>1&&Number.isFinite(x.score))})}
+const tlAt=(tl,f)=>{const x=Math.max(0,Math.min(1,f))*(tl.length-1),i=Math.floor(x),a=+tl[i]||0,b=+tl[Math.min(tl.length-1,i+1)]||0;return Math.max(0,Math.min(1,a+(b-a)*(x-i)))};
+function liveSync(){rpc('live_counts',{}).then(r=>{if(!Array.isArray(r))return;liveReal={};r.forEach(x=>{liveReal[x.game]=x.players});haveLive=true;const sm=document.querySelector('.sample');if(sm)sm.hidden=true;liveTick()})}
+const LEGAL={terms:['Terms of use',`<p>Last updated 10 December 2026.</p><p>Plugame is a free website with short games, run by Nevo Gal, Helsinki, Finland. Contact: plugame@gmail.com.</p>
+<h2>Who can play</h2><p>You must be at least 16 years old. By playing you accept these terms and the privacy policy.</p>
+<h2>How it works</h2><p>You pick a nickname and play short rounds. Your results are stored so that scores, daily rankings and rivals can be shown. The rivals in a round can be recorded rounds of other players, and your rounds can be replayed to other players under your nickname. Some rivals can be generated by the site when too few recorded rounds exist.</p>
+<h2>Nicknames and conduct</h2><p>Do not use a nickname that is offensive, impersonates someone, or contains personal data. Do not send false scores, automate play, or disturb the service. We can rename or remove players and results that break these rules.</p>
+<h2>No payments, no prizes</h2><p>Plugame is free. There is nothing to buy and nothing to win other than a place in the rankings.</p>
+<h2>The service</h2><p>Plugame is provided as it is, without any promise that it is always available or free of errors. We can change or stop the service or any game at any time. To the extent the law allows, we are not liable for loss or damage from using it, including time lost while your AI agent was waiting.</p>
+<h2>Content and code</h2><p>The site's source code is public on GitHub under the license stated there. The Plugame name and the look of the site stay with the operator.</p>
+<h2>Law</h2><p>Finnish law applies. If you are a consumer in the EU, the mandatory consumer protection rules of your country still apply to you.</p>`],
+privacy:['Privacy policy',`<p>Last updated 10 December 2026.</p><p>Controller: Nevo Gal, Helsinki, Finland. Contact: plugame@gmail.com.</p>
+<h2>What we store</h2><p>A random player ID created in your browser, the nickname you choose, and for each round you finish: the game, the score, a short record of your progress during the round, and the time. We do not ask for your name, email or password, and we do not use advertising or analytics trackers.</p>
+<h2>In your browser</h2><p>Your player ID, nickname and daily streak are kept in your browser's local storage. No cookies are set by Plugame.</p>
+<h2>Why, and on what basis</h2><p>To run the games, show rankings and replay rounds as rivals. The basis is our legitimate interest in running the service you asked to use (GDPR article 6(1)(f)).</p>
+<h2>Who processes it</h2><p>Supabase stores the database in the EU (Ireland). Cloudflare hosts the website and its script library. Google Fonts delivers the fonts. These providers receive technical data such as your IP address when your browser loads the site. Some of them are based in the United States and rely on the EU standard contractual clauses or the EU-US Data Privacy Framework.</p>
+<h2>How long</h2><p>Rounds and nicknames are kept while the service runs, and can be deleted earlier for players who have been inactive for 24 months.</p>
+<h2>Your rights</h2><p>You can ask for a copy of your data, a correction, or deletion. Email plugame@gmail.com and include your player ID, shown below. You can also complain to the Finnish Data Protection Ombudsman (tietosuoja.fi).</p>
+<p>Your player ID: <code id="lgId"></code></p><button class="cta alt" id="lgDel">Remove my player from this browser</button>`]};
+function openLegal(k){$('lgT').textContent=LEGAL[k][0];$('lgB').innerHTML=LEGAL[k][1];const id=$('lgId');if(id)id.textContent=player?player.id:'none yet';const d=$('lgDel');if(d)d.onclick=()=>{pset(null);player=null;d.textContent='Removed from this browser';d.disabled=true;$('lgId').textContent='none yet'};$('legal').hidden=false}
 let free=false,dailyGo=false,dailyOn=false,dmem={};
 const today=o=>new Date(Date.now()+(o||0)*864e5).toISOString().slice(0,10);
 const dget=()=>{try{return JSON.parse(localStorage.getItem('mw-daily'))||dmem}catch(e){return dmem}},dset=d=>{dmem=d;try{localStorage.setItem('mw-daily',JSON.stringify(d))}catch(e){}};
@@ -617,8 +669,10 @@ const DAILY=['mahjong','klondike','jewels','peaks','blocks','bubbles','connect']
 const dailyGame=()=>GAMES.find(g=>g.id===DAILY[Math.floor(Date.now()/864e5)%DAILY.length]);
 function renderDaily(){const d=dget(),g=dailyGame(),done=d.last===today(),alive=done||d.last===today(-1);$('dailyK').textContent='Daily challenge · '+today();$('dailyN').textContent=g.name;
  $('dailyS').textContent=done?'Done today. Best '+(d.best||0).toLocaleString('en-US')+' pts. Streak '+d.streak+(d.streak===1?' day':' days'):'One board a day, the same for everyone'+(alive&&d.streak?'. Streak '+d.streak+(d.streak===1?' day':' days'):'')}
-function startMatch(){const m=++mid;tint(cur);$('mName').textContent=cur.name;if(waiting){setWaiting(false);sessionSec=3}
+function startMatch(){needNick(startMatch0)}
+function startMatch0(){const m=++mid;tint(cur);$('mName').textContent=cur.name;if(waiting){setWaiting(false);sessionSec=3}
  dailyOn=dailyGo;dailyGo=false;const seed=dailyOn?today().replace(/-/g,''):String(10000+Math.floor(Math.random()*89999));$('seedA').textContent='#'+seed;
+ REC=recOK(cur)?((recCache[cur.id]||{}).rows||[]).slice(0,4):[];RIVALS.forEach((p,i)=>{p.n=REC[i]?REC[i].nick:NICK0[i]});
  if(cur.solo){startRound(seed);return}
  $('matchTitle').textContent='Finding players…';$('count').textContent='';$('seats').innerHTML='';
  const d=document.createElement('div');d.className='seat in';d.innerHTML=seatHTML(ME,true);$('seats').append(d);
@@ -1806,13 +1860,14 @@ const ENG={
    if(!this.shot){g.fillStyle='rgba(255,255,255,.5)';for(let i=2;i<7;i++){g.beginPath();g.arc(this.cx+Math.cos(this.aim)*i*9,this.cy+Math.sin(this.aim)*i*9,1.6,0,7);g.fill()}}g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.arc(this.cx,this.cy,R+7,0,7);g.fill();if(this.shot)gem(g,this.shot.k,this.shot.x,this.shot.y,R-.6,'c');gem(g,this.k,this.cx,this.cy,R-.6,'c');gem(g,this.nx,this.cx,this.cy+R*2.3,R*.5,'c');hud(g,this.s+' pts',null,this.combo>1?'combo ×'+this.combo:null)}}
 };
 addEventListener('keydown',e=>{if(scr==='round'&&eng&&eng.kd&&!e.metaKey&&!e.ctrlKey&&eng.kd(e.key))e.preventDefault()});
-function startRound(seed){free=false;rid++;eng=ENG[cur.id];ended=false;start=Date.now();$('banner').hidden=true;$('hudL').innerHTML=eng.hud;
+function startRound(seed){free=false;TL=[];seedNow=String(seed);rid++;eng=ENG[cur.id];ended=false;start=Date.now();$('banner').hidden=true;$('hudL').innerHTML=eng.hud;
  const st=$('stage');st.innerHTML='';$('race').hidden=cur.solo;
  $('race').innerHTML=cur.solo?'':[ME,...RIVALS].map((p,i)=>`<div class="lane ${i===0?'me':''}"><span class="name">${p.n}</span><span class="track"><span class="trail" id="t${i}" style="background:${i===0?`linear-gradient(90deg,${cur.c1},${cur.c2})`:p.c}"></span><span class="runner" id="f${i}" style="background:${i===0?cur.c2:p.c};box-shadow:0 0 14px ${i===0?cur.c2:p.c}"></span></span></div>`).join('');
  eng.start(seed,st);show('round');clearInterval(roundTimer);roundTimer=setInterval(tick,250);tick()}
 function setLane(i,p){const f=$('f'+i);if(!f)return;f.style.left=(p*100)+'%';$('t'+i).style.width=(p*100)+'%'}
 function tick(){if(ended)return;const t=api.t(),left=eng.len-t;$('clock').textContent=mmss(Math.ceil(left));
- if(eng.tick)eng.tick(t);if(!cur.solo){setLane(0,eng.me());eng.rivals(t).forEach((p,i)=>setLane(i+1,p))}
+ if(eng.tick)eng.tick(t);if(!cur.solo){setLane(0,eng.me());eng.rivals(t).forEach((p,i)=>setLane(i+1,REC[i]?tlAt(REC[i].timeline,t/eng.len):p))}
+ if(!free&&eng.me&&TL.length<39&&t>=TL.length*eng.len/30)TL.push(Math.round(Math.max(0,Math.min(1,eng.me()||0))*100)/100);
  if(!waiting&&t>=9){setWaiting(true);$('banner').hidden=false}
  if(waiting)$('bannerLeft').textContent=mmss(Math.ceil(left));
  if(left<=0)endRound()}
@@ -1821,6 +1876,9 @@ function tick(){if(ended)return;const t=api.t(),left=eng.len-t;$('clock').textCo
 function endRound(){if(ended)return;if(free){free=false;ended=true;clearInterval(fx);show('result');$('keep').hidden=true;return}ended=true;clearInterval(roundTimer);clearInterval(fx);if(eng.stop)eng.stop();const t=eng.len;
  const who=[{n:'you',c:'#ffffff',me:1},...RIVALS];
  const rows=eng.rows(t).map((r,i)=>({n:who[i].n,c:who[i].c,me:who[i].me,...r}));
+ REC.forEach((r,i)=>{if(rows[i+1])Object.assign(rows[i+1],{score:r.score,label:fmt(r.score)+' pts'})});
+ const myScore=Math.max(0,Math.min(200000,Math.round(rows[0].score)||0)),wasDaily=dailyOn,gid=cur.id;
+ if(player&&eng.me){TL.push(Math.round(Math.max(0,Math.min(1,eng.me()||0))*100)/100);rpc('submit_round',{p_id:player.id,p_game:gid,p_seed:seedNow.replace(/\D/g,'').slice(0,12)||'0',p_score:myScore,p_timeline:TL,p_daily:wasDaily}).then(()=>{delete recCache[gid];if(wasDaily)rpc('daily_board',{p_game:gid,p_day:null,p_limit:5}).then(b=>{if(Array.isArray(b)&&b.length&&cur.id===gid)$('dailyNote').textContent+=' Top today: '+b.map((x,i)=>(i+1)+'. '+x.nick+' '+fmt(x.score)).join('   ')})})}
  rows.sort((a,b)=>b.score-a.score);
  $('rateBox').hidden=cur.solo;$('soloNote').hidden=!cur.solo;
  if(cur.solo){$('resTitle').textContent='Your score';$('place').textContent=fmt(Math.round(rows[0].score))}
@@ -1837,7 +1895,7 @@ $('again').onclick=()=>startMatch();
 $('toSession').onclick=()=>{const s=waitingAt?Math.round((Date.now()-waitingAt)/1000):0;$('returnTime').textContent=s+'s';show('back')};
 $('restart').onclick=()=>{setWaiting(false);sessionSec=8;tint(null);show('home')};
 
-capture();renderChips();renderCatalog();renderDaily();$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
+capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
 </script>
 </body>
 </html>

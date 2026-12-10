@@ -6,12 +6,9 @@ Short games to play while your AI coding agent works. Pick a game, play a 90-sec
 
 Prototype. `site/index.html` is the whole web app in one file: 42 games in 7 categories, a daily challenge, and the full flow from catalog to results.
 
-Not built yet:
+The site talks to the Supabase project described in `server/`: nicknames, saved rounds, recorded rounds replayed as rivals, a daily ranking and live player counts. When the server cannot be reached it falls back to sample data.
 
-- the Claude Code plugin that connects a real session
-- the server (players, recorded rounds, daily leaderboard)
-
-Session state, rivals and player counts in the prototype are sample data.
+Not built yet: the Claude Code plugin that connects a real session. The session strip at the top of the page is sample data.
 
 ## Run it
 
