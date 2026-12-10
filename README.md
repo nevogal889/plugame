@@ -17,3 +17,7 @@ Open `site/index.html` in a desktop browser. Two games load the Matter.js physic
 ## Controls
 
 Mouse for everything. Arrow keys also work in Snake, Drop Blocks, 2048 and Brick Storm, and you can type in Five.
+
+## License
+
+MIT. See `LICENSE`. Games submitted by the community are published under MIT as well.
