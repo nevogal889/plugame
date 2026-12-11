@@ -24,6 +24,19 @@ Then press **▶ Play Plugame** above the prompt, or type `/plugame`. Your brows
 - `/plugame hide` and `/plugame show` turn the button off and on for the session.
 - The button needs Claude Code 2.1.287 or later. On older versions the session state still reaches the page; open the page yourself from `~/.plugame/link` as `https://plugame.github.io/plugame/#k=<code>`.
 
+## Claude Code on the web
+
+A cloud session needs two one-time steps, because it does not read the plugins on your computer and its network is limited:
+
+1. On claude.ai, open Customize > Plugins, add the repository `plugame/plugame` and install `plugame`. It then loads in your next cloud session.
+2. In the cloud environment's settings, set Network access to Limited and add `hqepnkyqmaetpwsmjygx.supabase.co` to Allowed domains. Without it the game page cannot learn when your session is done.
+
+A cloud session cannot open a browser, so the button is a link and `/plugame` prints the link. Each cloud session gets a new pairing code, so open the link once per session.
+
+## Claude chat
+
+In the regular Claude chat a plugin cannot report the session state, so there is no call back. You can still play: ask for Plugame, or open https://plugame.github.io/plugame/.
+
 ## What the plugin sends
 
 Three things, and nothing else:

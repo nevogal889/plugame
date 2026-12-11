@@ -8,6 +8,8 @@ const SITE = 'https://plugame.github.io/plugame/'
 let code = null
 // Whether the Play button is drawn
 let isShown = true
+// True in a cloud session, where no browser can be opened from here
+let isRemote = false
 
 function randomCode() {
   const bytes = new Uint8Array(16)
@@ -21,14 +23,18 @@ async function loadCode($) {
   const home = (await $.env.get('HOME')) || (await $.env.get('USERPROFILE'))
   if (!home) return null
   const path = home.replace(/[\\/]+$/, '') + '/.plugame/link'
-  try {
-    const saved = String(await $.fs.read(path)).replace(/[^a-f0-9]/g, '').slice(0, 32)
-    if (saved.length === 32) {
-      code = saved
-      return code
+  // The session-start script may be writing the file right now, so look twice
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const saved = String(await $.fs.read(path)).replace(/[^a-f0-9]/g, '').slice(0, 32)
+      if (saved.length === 32) {
+        code = saved
+        return code
+      }
+    } catch {
+      // No file yet
     }
-  } catch {
-    // No file yet: make one below
+    if (attempt === 0) await $.clock.sleep(800)
   }
   const fresh = randomCode()
   try {
@@ -43,6 +49,7 @@ async function loadCode($) {
 async function openGame($) {
   const linked = await loadCode($)
   const url = SITE + (linked ? '#k=' + linked : '')
+  if (isRemote) return { isOpened: false, url }
   const isWindows = (await $.env.get('OS')) === 'Windows_NT'
   const tries = isWindows
     ? [['cmd', '/c', 'start', '', url]]
@@ -62,6 +69,7 @@ export function register(on, options) {
   if (options && options.show_button === false) isShown = false
 
   on('session.start', async ($, e, next) => {
+    isRemote = (await $.env.get('CLAUDE_CODE_REMOTE')) === 'true'
     try {
       await $.command.register({
         name: 'plugame',
@@ -91,7 +99,19 @@ export function register(on, options) {
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (!isShown) return next(e)
-    const { Box, Text, Button } = $.ui.resolve(e)
+    const { Box, Text, Button, Link } = $.ui.resolve(e)
+    if (isRemote) {
+      // A cloud session cannot open a browser, so draw a link to click
+      const linked = await loadCode($)
+      return Box({
+        flexDirection: 'row',
+        columnGap: 2,
+        children: [
+          Link({ href: SITE + (linked ? '#k=' + linked : ''), label: '▶ Play Plugame' }),
+          Text({ dimColor: true, children: ['a short game while Claude works'] }),
+        ],
+      })
+    }
     return Box({
       flexDirection: 'row',
       columnGap: 2,
