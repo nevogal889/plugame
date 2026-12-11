@@ -1,0 +1,14 @@
+{
+  "name": "plugame",
+  "description": "Plugame: short games to play while Claude Code works, with a call back when your session is done.",
+  "owner": { "name": "Nevo Gal", "email": "plugamegroup@gmail.com" },
+  "plugins": [
+    {
+      "name": "plugame",
+      "source": "./plugin",
+      "description": "Play a short game while Claude Code works. Plugame tells you when the session finished or needs you.",
+      "category": "fun",
+      "tags": ["games", "break", "waiting"]
+    }
+  ]
+}

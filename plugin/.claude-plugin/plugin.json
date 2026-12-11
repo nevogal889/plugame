@@ -1,0 +1,22 @@
+{
+  "name": "plugame",
+  "version": "0.1.0",
+  "description": "Play a short game while Claude Code works. Plugame tells you when the session finished or needs you.",
+  "author": {
+    "name": "Nevo Gal",
+    "email": "plugamegroup@gmail.com"
+  },
+  "homepage": "https://nevogal889.github.io/plugame/",
+  "repository": "https://github.com/nevogal889/plugame",
+  "license": "MIT",
+  "keywords": [
+    "games",
+    "break",
+    "waiting"
+  ],
+  "network": {
+    "hosts": [
+      "hqepnkyqmaetpwsmjygx.supabase.co"
+    ]
+  }
+}

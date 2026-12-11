@@ -48,13 +48,20 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .session.waiting .pill{background:rgba(255,106,61,.18);border-color:rgba(255,106,61,.7);box-shadow:0 0 34px rgba(255,106,61,.35)}
 .session.waiting .dot{background:var(--alert);animation:none}
 .session.waiting .label{color:#ffd9cc}
+.session.off .dot{background:#6b6b78;animation:none;box-shadow:none}
+.session.off .pill{cursor:pointer}
+.session.fin .dot{background:#8fb4ff;animation:none;box-shadow:none}
+.banner{cursor:pointer}
+.cmd{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.35);border:1px solid var(--hair);font:500 12.5px var(--mono);overflow-wrap:anywhere}
+.cmd code{flex:1;min-width:0;color:#e8e8f0}
+.cmd button{flex:none}
 </style>
 <div class="ambient" id="ambient"><i></i><i></i></div>
 <div class="session" id="session" role="status" aria-live="polite">
   <div class="col"><div class="pill">
     <span class="dot"></span>
-    <span class="label" id="sessionLabel">claude-code · agent working</span>
-    <span class="num" id="sessionTime">0:08</span>
+    <span class="label" id="sessionLabel">Not connected to Claude Code · tap to connect</span>
+    <span class="num" id="sessionTime"></span>
   </div></div>
 </div>
 
@@ -163,6 +170,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
   <div id="extShelves" class="stack"></div>
   <div id="extSh2" class="stack" hidden><div class="xhead" style="margin-top:6px"><h2 style="margin:0">From GameMonetize</h2></div><div id="extShelves2" class="stack"></div></div>
   <div id="extAll" class="stack" hidden><div class="rowhead"><h3 id="extAllT"></h3><button class="all" id="extAllX">← All categories</button></div><div class="xgrid" id="extGrid"></div><button class="cta alt" id="extMore" hidden>Show more</button></div>
+  <button class="buildtile" id="openIns"><span><span class="small muted">Claude Code plugin</span><b>Play from Claude Code</b><span class="small muted">A Play button above your prompt, and a note here when your session is done.</span></span><span class="arr">→</span></button>
   <button class="buildtile" id="openBuild"><span><span class="small muted">Open source</span><b>Build your own game</b><span class="small muted">Anyone can ship one. Here is what it takes.</span></span><span class="arr">→</span></button>
   <p class="small muted" style="text-align:center;margin:6px 0 0"><button class="lnk" id="lgFb">Give feedback</button> · <button class="lnk" id="lgTerms">Terms</button> · <button class="lnk" id="lgPriv">Privacy</button> · plugamegroup@gmail.com</p>
 </section>
@@ -387,7 +395,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
 </style>
 <!-- ROUND -->
 <section id="round" class="stack" hidden>
-  <div class="banner" id="banner" hidden><b>Claude needs you.</b> No rush. This round ends in <span class="num" id="bannerLeft"></span>, then you go back.</div>
+  <div class="banner" id="banner" role="status" hidden></div>
   <div class="hud">
     <span class="next" id="hudL"></span>
     <span class="row"><button class="ibtn static" id="rInfo" aria-label="How to play">i</button><span class="clock" id="clock">0:40</span></span>
@@ -420,7 +428,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
   <div class="row" style="gap:8px"><button class="cta alt" id="shChal">Challenge a friend</button><button class="cta alt" id="shDaily" hidden>Share result</button></div>
   <textarea id="shareBox" class="nickin" rows="3" readonly hidden style="font-size:13px"></textarea>
   <button class="cta alt" id="keep" hidden>Keep playing this board</button>
-  <button class="cta alert" id="toSession">Back to Claude</button>
+  <button class="cta alert" id="toSession" hidden>Back to Claude</button>
   <button class="cta alt" id="again">One more round</button>
 </section>
 
@@ -458,7 +466,7 @@ textarea.nickin{resize:vertical;font-weight:500;font-size:15px}
 </style>
 <!-- BUILD -->
 <section id="ext" class="stack" hidden>
-  <div class="banner" id="extBanner" hidden><b>Claude needs you.</b> Finish your move, then go back to your session.</div>
+  <div class="banner" id="extBanner" role="status" hidden></div>
   <div class="row spread"><h1 id="extT" style="margin:0"></h1><span class="small muted" id="extS"></span></div>
   <div class="extwrap" id="extWrap"><iframe id="extFrame" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen scrolling="no"></iframe></div>
   <p class="small muted" id="extBy" style="margin:0"></p>
@@ -543,6 +551,7 @@ round.<span class="k">finish</span>({ score: 1280 })          <span class="c">//
 
 <div id="chalSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1 id="chT"></h1><button class="ibtn static" id="chX" aria-label="Close">×</button></div><p class="muted" id="chD" style="margin:0"></p><button class="cta" id="chGo">Accept the challenge</button></div></div>
 <div id="fbSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Help shape Plugame</h1><button class="ibtn static" id="fbX" aria-label="Close">×</button></div><p class="small muted" id="fbN" style="margin:0"></p><div id="fbBody" class="stack" style="gap:8px"></div><div class="row" style="gap:8px"><button class="cta" id="fbNext">Send</button><button class="cta alt" id="fbSkip" style="max-width:110px">Skip</button></div></div></div>
+<div id="insSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Play from Claude Code</h1><button class="ibtn static" id="insX" aria-label="Close">×</button></div><p class="small muted" style="margin:0">Install the plugin once. A Play button appears above your prompt, and this page tells you when your session finished or is waiting for you.</p><p class="small" style="margin:0"><b>1.</b> In Claude Code, run:</p><div class="cmd"><code id="insC1">/plugin marketplace add nevogal889/plugame</code><button class="lnk" data-copy="insC1">Copy</button></div><p class="small" style="margin:0"><b>2.</b> Then run:</p><div class="cmd"><code id="insC2">/plugin install plugame@plugame</code><button class="lnk" data-copy="insC2">Copy</button></div><p class="small" style="margin:0"><b>3.</b> Press <b>▶ Play Plugame</b> above the prompt, or type <b>/plugame</b>.</p><p class="small muted" style="margin:0">The plugin sends a random code and one word about your session: working, waiting or done. It never reads your prompts, your code or your file names. Needs Claude Code 2.1.287 or later for the button.</p><p class="small" id="insState" style="margin:0"></p><button class="cta alt" id="insOff" hidden>Disconnect this browser</button></div></div>
 <div id="extSheet" class="sheet" hidden><div class="sheetin"><div class="row spread"><h1>Games from other studios</h1><button class="ibtn static" id="extX" aria-label="Close">×</button></div>
 <p class="muted" style="margin:0">The games in this section are made by other studios and delivered by GamePix and GameMonetize. They show ads, and these providers and their advertising partners can set cookies and collect usage data under their own privacy policies. There are no rivals or rankings in these games.</p>
 <button class="cta" id="extOk">Continue to the game</button></div></div>
@@ -587,12 +596,8 @@ function tint(g){const a=$('ambient');a.style.setProperty('--g1',g?g.c1:'#7c5cff
 function show(id){scr=id;$('nav').hidden=id==='home';$('sheet').hidden=true;SCREENS.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.max(0,Math.floor(s%60))).padStart(2,'0');
 
-/* session strip */
-setInterval(()=>{sessionSec++;$('sessionTime').textContent=mmss(sessionSec)},1000);
-function setWaiting(on){waiting=on;$('session').classList.toggle('waiting',on);
- $('sessionLabel').textContent=on?'claude-code · needs your input':'claude-code · agent working';
- const xb=$('extBanner');if(xb)xb.hidden=!on;
- if(on)waitingAt=Date.now()}
+/* session strip: driven by the Claude Code plugin, see the agent link block below */
+function setWaiting(){}
 
 /* home */
 const SHOT={};
@@ -672,7 +677,7 @@ const LEGAL={terms:['Terms of use',`<p>Last updated 10 December 2026.</p><p>Plug
 <h2>Content and code</h2><p>The site's source code is public on GitHub under the MIT license. The Plugame name and the look of the site stay with the operator.</p>
 <h2>Law</h2><p>Finnish law applies. If you are a consumer in the EU, the mandatory consumer protection rules of your country still apply to you.</p>`],
 privacy:['Privacy policy',`<p>Last updated 10 December 2026.</p><p>Controller: Nevo Gal, Helsinki, Finland. Contact: plugamegroup@gmail.com.</p>
-<h2>What we store</h2><p>A random player ID created in your browser, the nickname you choose, and for each round you finish: the game, the score, a short record of your progress during the round, and the time. If you answer the feedback questions, we store your answers with your player ID. We do not ask for your name, email or password, and we do not use advertising or analytics trackers.</p>
+<h2>What we store</h2><p>A random player ID created in your browser, the nickname you choose, and for each round you finish: the game, the score, a short record of your progress during the round, and the time. If you answer the feedback questions, we store your answers with your player ID. If you install the Claude Code plugin, it sends us a random code created on your computer, a short tag for each open session, and one word about that session (idle, working, waiting, done). It does not send your prompts, your code, file names or paths. These rows are deleted after 24 hours. We do not ask for your name, email or password, and we do not use advertising or analytics trackers.</p>
 <h2>In your browser</h2><p>Your player ID, nickname and daily streak are kept in your browser's local storage. No cookies are set by Plugame.</p>
 <h2>Why, and on what basis</h2><p>To run the games, show rankings and replay rounds as rivals. The basis is our legitimate interest in running the service you asked to use (GDPR article 6(1)(f)).</p>
 <h2>Who processes it</h2><p>Supabase stores the database in the EU (Ireland). Cloudflare hosts the website and its script library. Google Fonts delivers the fonts. These providers receive technical data such as your IP address when your browser loads the site. Some of them are based in the United States and rely on the EU standard contractual clauses or the EU-US Data Privacy Framework.</p>
@@ -715,6 +720,25 @@ function chalRivals(){const c=chal,rows=REC.slice(),i=rows.findIndex(r=>r.nick==
 const FBQ=[{id:'games_wanted',kind:'text',prompt:'Which games would you like to see here?',options:[]},{id:'three_minute',kind:'choice',prompt:'Would rounds of about 3 minutes work for you?',options:['Yes, I would play them','Sometimes','No, keep it to 90 seconds']},{id:'when_play',kind:'choice',prompt:'When do you play Plugame?',options:['While my AI agent works','On a break','Both']},{id:'anything_else',kind:'text',prompt:'Anything else we should change or add?',options:[]}];
 let fbQ=FBQ,fbI=0,fbPick=null;
 const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+/* agent link: the Claude Code plugin opens this page with #k=<code>. The page then asks the server for one word about that code. */
+const AG={code:null,state:'none',since:Date.now(),hid:''};
+const AGL={none:'Claude Code · connected, no session open',idle:'Claude Code · session open',working:'Claude Code · working',needs_you:'Claude Code · waiting for your answer',done:'Claude Code · session finished'};
+const AGB={needs_you:'<b>Claude is waiting for your answer.</b> Finish your move, then head back when you are ready.',done:'<b>The session finished running.</b> If you feel like it, you can go back to work.'};
+function agPaint(){const el=$('session');if(!el)return;const on=!!AG.code,st=AG.state;
+ el.classList.toggle('off',!on);el.classList.toggle('waiting',on&&st==='needs_you');el.classList.toggle('fin',on&&(st==='done'||st==='none'||st==='idle'));
+ $('sessionLabel').textContent=on?(AGL[st]||AGL.none):'Not connected to Claude Code · tap to connect';
+ $('sessionTime').textContent=on&&(st==='working'||st==='needs_you')?mmss(Math.max(0,Math.floor((Date.now()-AG.since)/1000))):'';
+ const msg=on&&AG.hid!==st?AGB[st]||'':'';['banner','extBanner'].forEach(id=>{const b=$(id);if(!b)return;if(msg&&b.dataset.m!==st){b.innerHTML=msg;b.dataset.m=st}b.hidden=!msg;if(!msg)b.dataset.m=''})}
+function agSet(st,age){if(!AGL[st])st='none';if(st!==AG.state){AG.state=st;AG.since=Date.now()-(age>0?age*1000:0);AG.hid=''}agPaint()}
+async function agPoll(){if(!AG.code||(typeof document!=='undefined'&&document.hidden&&AG.state!=='working'))return;const r=await rpc('agent_get',{p_code:AG.code},3500);if(r&&typeof r.state==='string')agSet(r.state,+r.age||0)}
+function agLink(){try{const m=/[#&]k=([a-f0-9]{32})(?![a-f0-9])/.exec(location.hash||'');if(m){lset('pg-link',m[1]);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+ const c=lget('pg-link');AG.code=/^[a-f0-9]{32}$/.test(c||'')?c:null;agPaint();agPoll()}
+function agInit(){agLink();try{addEventListener('hashchange',agLink)}catch(e){}
+ ['banner','extBanner'].forEach(id=>{const b=$(id);if(b)b.onclick=()=>{AG.hid=AG.state;agPaint()}});
+ const pill=$('session');if(pill)pill.onclick=()=>{if(!AG.code)openInstall()};
+ setInterval(agPaint,1000);setInterval(agPoll,4000)}
+function openInstall(){const s=$('insSheet');if(!s)return;$('insState').textContent=AG.code?'This browser is connected to your Claude Code.':'This browser is not connected yet.';$('insOff').hidden=!AG.code;s.hidden=false}
+
 const fbId=()=>{if(player)return player.id;let a=lget('pg-anon');if(!a){a=uuid();lset('pg-anon',a)}return a};
 function fbShow(){const q=fbQ[fbI];if(!q){$('fbBody').innerHTML='<p style="margin:0">Thank you. Every answer is read.</p>';$('fbN').textContent='';$('fbNext').textContent='Close';$('fbSkip').hidden=true;$('fbNext').onclick=()=>{$('fbSheet').hidden=true};return}
  fbPick=null;$('fbN').textContent=(fbI+1)+' of '+fbQ.length;$('fbNext').textContent='Send';$('fbSkip').hidden=false;const b=$('fbBody');b.innerHTML='';const h=document.createElement('h2');h.textContent=q.prompt;h.style.margin='0 0 10px';b.append(h);
@@ -733,7 +757,7 @@ function renderDaily(){const d=dget(),g=dailyGame(),done=d.last===today(),alive=
 let skipHow=false;const howSeen={};
 function firstTime(cb){const k='pg-how-'+cur.id;if(skipHow||howSeen[k]||lget(k)){cb();return}howSeen[k]=1;lset(k,'1');openSheet(cur,false)}
 function startMatch(){needNick(()=>firstTime(startMatch0))}
-function startMatch0(){const m=++mid;tint(cur);$('mName').textContent=cur.name;if(waiting){setWaiting(false);sessionSec=3}
+function startMatch0(){const m=++mid;tint(cur);$('mName').textContent=cur.name;
  dailyOn=dailyGo;dailyGo=false;chalOn=chalGo&&!!chal;chalGo=false;const seed=chalOn?chal.seed:dailyOn?today().replace(/-/g,''):String(10000+Math.floor(Math.random()*89999));$('seedA').textContent='#'+seed;
  REC=recOK(cur)?((recCache[cur.id]||{}).rows||[]).slice(0,4):[];if(chalOn&&recOK(cur))REC=chalRivals();RIVALS.forEach((p,i)=>{p.n=REC[i]?REC[i].nick:NICK0[i]});
  if(cur.solo){startRound(seed);return}
@@ -1944,8 +1968,6 @@ function setLane(i,p){const f=$('f'+i);if(!f)return;f.style.left=(p*100)+'%';$('
 function tick(){if(ended)return;const t=api.t(),left=eng.len-t;$('clock').textContent=mmss(Math.ceil(left));
  if(eng.tick)eng.tick(t);if(!cur.solo){setLane(0,eng.me());eng.rivals(t).forEach((p,i)=>setLane(i+1,REC[i]?tlAt(REC[i].timeline,t/eng.len):p))}
  if(!free&&eng.me&&TL.length<39&&t>=TL.length*eng.len/30)TL.push(Math.round(Math.max(0,Math.min(1,eng.me()||0))*100)/100);
- if(!waiting&&t>=9){setWaiting(true);$('banner').hidden=false}
- if(waiting)$('bannerLeft').textContent=mmss(Math.ceil(left));
  if(left<=0)endRound()}
 
 /* result */
@@ -1968,17 +1990,16 @@ function endRound(){if(ended)return;if(free){free=false;ended=true;clearInterval
  $('chalNote').hidden=!chalOn;if(chalOn)$('chalNote').textContent=myScore>=chal.score?'You beat '+chal.nick+' ('+fmt(chal.score)+' pts). Send the challenge back.':chal.nick+' still leads with '+fmt(chal.score)+' pts. Try the same board again.';
  if(finished===3&&!lget('pg-fb'))setTimeout(()=>{if(scr==='result')openFeedback()},900);
  if(dailyOn){const d=dget(),td=today(),sc=Math.round(rows.find(r=>r.me).score);if(d.last!==td){d.streak=(d.last===today(-1)?d.streak||0:0)+1;d.last=td;d.best=sc}else d.best=Math.max(d.best||0,sc);dset(d);$('dailyNote').textContent='Daily challenge done. Streak: '+d.streak+(d.streak===1?' day':' days')+'. Your best today: '+d.best.toLocaleString('en-US')+' pts.';renderDaily()}
- if(!waiting)setWaiting(true);
  show('result')}
 $('shChal').onclick=()=>{const r=lastRes;if(!r)return;const nk=player?player.nick:'a_friend';shareText('I scored '+fmt(r.score)+' in '+r.name+' on Plugame. Same board, '+ENG[r.gid].len+' seconds. Beat me: '+BASE()+'?c='+r.gid+'.'+r.seed+'.'+r.score+'.'+encodeURIComponent(nk),$('shChal'))};
 $('shDaily').onclick=()=>{const r=lastRes,d=dget();if(!r)return;shareText('Plugame daily · '+today()+'\n'+r.name+': '+fmt(d.best||r.score)+' pts · streak '+(d.streak||1)+((d.streak||1)===1?' day':' days')+'\n'+BASE()+'?d=1',$('shDaily'))};
-$('keep').onclick=()=>{free=true;ended=false;$('clock').textContent='free play';$('race').hidden=true;$('banner').hidden=true;eng.resume();show('round')};
+$('keep').onclick=()=>{free=true;ended=false;$('clock').textContent='free play';$('race').hidden=true;eng.resume();show('round')};
 $('again').onclick=()=>startMatch();
 $('toSession').onclick=()=>{const s=waitingAt?Math.round((Date.now()-waitingAt)/1000):0;$('returnTime').textContent=s+'s';show('back')};
 $('restart').onclick=()=>{setWaiting(false);sessionSec=8;tint(null);show('home')};
 
 const LEN={klondike:180,freecell:180,mahjong:180,sudoku:180,mines:180,wsearch:180,five:180,merge:180,blocks:180,fall:180,memory:120,jewels:120,bubbles:120,snake:120,bricks:120};Object.keys(LEN).forEach(k=>{if(k!=='mahjong')TARGET[k]=Math.round(TARGET[k]*LEN[k]/ENG[k].len);ENG[k].len=LEN[k]});
-capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));parseChal();extShelves();gmShelves();$('extMore').onclick=()=>{if(extCat.slice(0,3)==='gm:')gmMore();else{extPage++;extMoreLoad()}};$('extAllX').onclick=()=>{$('extAll').hidden=true;$('extShelves').hidden=false;$('extSh2').hidden=!$('extShelves2').children.length};$('extOk').onclick=()=>{lset('pg-ext-ok','1');$('extSheet').hidden=true;if(extPend)extOpen(extPend);extPend=null};$('extX').onclick=()=>{$('extSheet').hidden=true;extPend=null};$('lgFb').onclick=openFeedback;$('fbX').onclick=()=>{$('fbSheet').hidden=true};$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
+capture();renderChips();renderCatalog();renderDaily();liveSync();setInterval(liveSync,45000);preRivals(GAMES.find(g=>g.id==='mahjong'));preRivals(dailyGame(),today().replace(/-/g,''));parseChal();extShelves();gmShelves();$('extMore').onclick=()=>{if(extCat.slice(0,3)==='gm:')gmMore();else{extPage++;extMoreLoad()}};$('extAllX').onclick=()=>{$('extAll').hidden=true;$('extShelves').hidden=false;$('extSh2').hidden=!$('extShelves2').children.length};$('extOk').onclick=()=>{lset('pg-ext-ok','1');$('extSheet').hidden=true;if(extPend)extOpen(extPend);extPend=null};$('extX').onclick=()=>{$('extSheet').hidden=true;extPend=null};$('lgFb').onclick=openFeedback;$('openIns').onclick=openInstall;$('insX').onclick=()=>{$('insSheet').hidden=true};$('insOff').onclick=()=>{try{localStorage.removeItem('pg-link')}catch(e){}AG.code=null;AG.state='none';agPaint();$('insSheet').hidden=true};document.querySelectorAll('[data-copy]').forEach(b=>{b.onclick=()=>{const t=$(b.dataset.copy).textContent;try{navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied';setTimeout(()=>{b.textContent='Copy'},1500)},()=>{})}catch(e){}}});agInit();$('fbX').onclick=()=>{$('fbSheet').hidden=true};$('lgTerms').onclick=()=>openLegal('terms');$('lgPriv').onclick=()=>openLegal('privacy');$('lgX').onclick=()=>{$('legal').hidden=true};$('nkTerms').onclick=()=>openLegal('terms');$('nkPriv').onclick=()=>openLegal('privacy');$('daily').onclick=()=>{cur=dailyGame();dailyGo=true;startMatch()};
 </script>
 </body>
 </html>
