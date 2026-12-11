@@ -2,27 +2,27 @@
 
 Short games to play while Claude Code works. A Play button sits above your prompt, and the game page tells you when your session finished or is waiting for you.
 
-Play in the browser: https://nevogal889.github.io/plugame/
+Play in the browser: https://plugame.github.io/plugame/
 
 ## Install the Claude Code plugin
 
 In Claude Code, run:
 
 ```
-/plugin install plugame --marketplace nevogal889/plugame
+/plugin install plugame --marketplace plugame/plugame
 ```
 
 On Claude Code older than 2.1.275, use two steps:
 
 ```
-/plugin marketplace add nevogal889/plugame
+/plugin marketplace add plugame/plugame
 /plugin install plugame@plugame
 ```
 
 Then press **▶ Play Plugame** above the prompt, or type `/plugame`. Your browser opens the game page, linked to this computer.
 
 - `/plugame hide` and `/plugame show` turn the button off and on for the session.
-- The button needs Claude Code 2.1.287 or later. On older versions the session state still reaches the page; open the page yourself from `~/.plugame/link` as `https://nevogal889.github.io/plugame/#k=<code>`.
+- The button needs Claude Code 2.1.287 or later. On older versions the session state still reaches the page; open the page yourself from `~/.plugame/link` as `https://plugame.github.io/plugame/#k=<code>`.
 
 ## What the plugin sends
 

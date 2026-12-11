@@ -2,7 +2,7 @@
 // Both open the Plugame page in your browser, linked to this computer by a random code.
 // The session state itself (working, needs you, done) is reported by scripts/state.sh.
 
-const SITE = 'https://nevogal889.github.io/plugame/'
+const SITE = 'https://plugame.github.io/plugame/'
 
 // The pairing code, read once from ~/.plugame/link
 let code = null
